@@ -125,9 +125,11 @@
   <ItemGroup>
     <ClCompile Include="GameElements.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="AssemblePictureScreen.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GameElements.h" />
+    <ClInclude Include="AssemblePictureScreen.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

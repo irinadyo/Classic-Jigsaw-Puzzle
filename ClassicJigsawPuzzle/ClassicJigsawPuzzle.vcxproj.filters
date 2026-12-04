@@ -21,9 +21,15 @@
     <ClCompile Include="GameElements.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="AssemblePictureScreen.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GameElements.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="AssemblePictureScreen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
