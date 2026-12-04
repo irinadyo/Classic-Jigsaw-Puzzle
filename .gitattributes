@@ -62,4 +62,4 @@
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
 ###############################################################################
-ClassicJigsawPuzzle/SDL/** linguist-vendored
+SDL/** linguist-vendored
