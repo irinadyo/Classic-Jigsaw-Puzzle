@@ -4,11 +4,12 @@
 //
 
 #include <SDL3/SDL_main.h>
-#include <SDL3_image/SDL_image.h>
 #include <iostream>
 
 #include "AssemblePictureScreen.h"
+#include "BasicScreen.h"
 #include "GameElements.h"
+#include "SelectPictureScreen.h"
 
 using namespace std;
 
@@ -30,22 +31,18 @@ int main(int argc, char* argv[])
 	SDL_Renderer* renderer = SDL_CreateRenderer(window, nullptr);
 	SDL_SetRenderVSync(renderer, 1);
 
-	// Loading an image and converting it to a single RGBA32 format:
-	SDL_Surface* loaded = IMG_Load("img/image.jpg");
-	if (!loaded)
-	{
-		loaded = CreateFallbackSurface(640, 480);
-	}
-	SDL_Surface* sourceSurf = SDL_ConvertSurface(loaded, 
-		SDL_PIXELFORMAT_RGBA32);
-	SDL_DestroySurface(loaded);
+	CSelectPictureScreen selectPictureScreen(renderer, WIN_W, WIN_H);
+	selectPictureScreen.CreatePics("img");
 
-	CAssemblePictureScreen assemblePicturePage(renderer, sourceSurf, WIN_W, 
-		WIN_H);
-	assemblePicturePage.CreatePieces(ROWS, COLS);
+	// Creating a screen for assembling picture with a fallback surface 
+	//   instead of an image. The image will be replaced later. 
+	CAssemblePictureScreen assemblePicturePage(renderer, WIN_W, WIN_H);
 
 	bool running = true;
 	SDL_Event event;
+
+	bool isSelectionNotAssemblimg = true;
+	CBasicScreen *pCurrScreen = &selectPictureScreen;
 
 	while (running)
 	{
@@ -55,37 +52,55 @@ int main(int argc, char* argv[])
 			{
 				running = false;
 			}
-
-			// Left mouse button press (in SDL3, event.button.x/y coordinates 
-			//   are float):
-			if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN 
+			else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN 
 				&& event.button.button == SDL_BUTTON_LEFT)
 			{
-				assemblePicturePage.OnMouseLBtnDown(
-					event.button.x, event.button.y);
+				pCurrScreen->OnMouseLBtnDown(
+						event.button.x, event.button.y);
 			}
-
-			// Dragging:
-			if (event.type == SDL_EVENT_MOUSE_MOTION)
+			else if (event.type == SDL_EVENT_MOUSE_MOTION)
 			{
-				assemblePicturePage.OnMouseMove(event.motion.x, event.motion.y);
+				pCurrScreen->OnMouseMove(event.motion.x, event.motion.y);
 			}
-
-			// Releasing the mouse button: magnetizing to the board and gluing  
-			//   with adjacent neighbors:
-			if (event.type == SDL_EVENT_MOUSE_BUTTON_UP 
+			else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP 
 				&& event.button.button == SDL_BUTTON_LEFT)
 			{
-				assemblePicturePage.OnMouseLBtnUp();
+				pCurrScreen->OnMouseLBtnUp();
+				if (isSelectionNotAssemblimg)
+				{
+					if (!selectPictureScreen.GetFilePathOfPicSelected().empty())
+					{
+						assemblePicturePage.SetPicture(
+							selectPictureScreen.GetFilePathOfPicSelected());
+						assemblePicturePage.CreatePieces(ROWS, COLS);
+						pCurrScreen = &assemblePicturePage;
+						isSelectionNotAssemblimg = false;
+					}
+				}
+			}
+			else if (event.type == SDL_EVENT_KEY_DOWN)
+			{
+				// Ignore auto-repeat if the key is simply held down:
+				if (event.key.repeat)
+				{
+					continue;
+				}
+
+				// Now the N key turns on the picture selection screen:
+				if (event.key.key == SDLK_N && !isSelectionNotAssemblimg)
+				{
+					pCurrScreen = &selectPictureScreen;
+					selectPictureScreen.UndoSelection();
+					isSelectionNotAssemblimg = true;
+				}
 			}
 		}
 
 		// Rendering:
-		assemblePicturePage.DrawScreen(window);
+		pCurrScreen->DrawScreen(window);
 	}
 
 	// Resource cleanup:
-	SDL_DestroySurface(sourceSurf);
 	SDL_DestroyRenderer(renderer);
 	SDL_DestroyWindow(window);
 	SDL_Quit();
