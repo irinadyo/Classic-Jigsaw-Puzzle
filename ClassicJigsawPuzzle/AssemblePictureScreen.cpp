@@ -1,10 +1,11 @@
 ////////////////////////////////////////////////////////////////////////////////
 //
-// AssemblePictureScreen.cpp: implementation of the class CAssemblePictureScreen
+// AssemblePictureScreen.cpp: implementation of CAssemblePictureScreen class 
 //
 
 # include "AssemblePictureScreen.h"
 
+#include <SDL3_image/SDL_image.h>
 #include <algorithm>
 #include <iostream>
 #include <random>
@@ -13,37 +14,80 @@
 using namespace std;
 
 CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer, 
-	SDL_Surface* surf, int  allPlayAreaW, int  allPlayAreaH)
-	: 
-	m_Renderer(renderer),
-	m_WholePictureSurf(surf),
-	m_AllPlayAreaW(allPlayAreaW),
-	m_AllPlayAreaH(allPlayAreaH),
+	int allPlayAreaW, int allPlayAreaH, bool createFallbackSurf)
+	:
+	CBasicScreen(renderer, allPlayAreaW, allPlayAreaH),
 	m_IsVictory(false),
 	m_DraggedGroup(-1)
 {
-	if (m_Renderer == nullptr || m_WholePictureSurf == nullptr 
-		|| m_AllPlayAreaW <= 0 || m_AllPlayAreaH <= 0)
+	if (createFallbackSurf)
 	{
-		cerr << "Error in " << __func__ << "\n";
-		if (m_Renderer == nullptr)
-			cerr << "m_Renderer = " << m_Renderer << "\n";
-		if (m_WholePictureSurf == nullptr)
-			cerr << "m_WholePictureSurf = " << m_WholePictureSurf << "\n";
-		if (m_AllPlayAreaW <= 0)
-			cerr << "m_AllPlayAreaW = " << m_AllPlayAreaW << "\n";
-		if (m_AllPlayAreaH <= 0)
-			cerr << "m_AllPlayAreaH = " << m_AllPlayAreaH << "\n";
+		m_WholePictureSurf = CreateFallbackSurface(640, 480);
 	}
 }
 
-CAssemblePictureScreen::~CAssemblePictureScreen()
+CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer, 
+	SDL_Surface* surf, int allPlayAreaW, int allPlayAreaH) 
+	:
+	CAssemblePictureScreen(renderer, allPlayAreaW, allPlayAreaH, false)
+{
+	if (surf == nullptr)
+	{
+		cerr << "Error in " << __func__ << endl;
+		cerr << "surf = " << surf << endl;
+		m_WholePictureSurf = CreateFallbackSurface(640, 480);
+	}
+	else
+		m_WholePictureSurf = surf;
+}
+
+CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer, 
+	std::string &imgFilePath, int  allPlayAreaW, int  allPlayAreaH)
+	: 
+	CAssemblePictureScreen(renderer, allPlayAreaW, allPlayAreaH, false)
+{
+	LoadPictureFromFile(imgFilePath);
+}
+
+void CAssemblePictureScreen::ClearAll()
 {
 	for (auto& p : m_Pieces)
 	{
 		if (p.texture)
 			SDL_DestroyTexture(p.texture);
 	}
+	SDL_DestroySurface(m_WholePictureSurf);
+}
+
+CAssemblePictureScreen::~CAssemblePictureScreen()
+{
+	ClearAll();
+}
+
+void CAssemblePictureScreen::SetPicture(std::string &imgFilePath)
+{
+	ClearAll();
+	LoadPictureFromFile(imgFilePath);
+}
+
+void CAssemblePictureScreen::LoadPictureFromFile(string &imgFilePath)
+{
+	if (imgFilePath.empty())
+	{
+		cerr << "Error in " << __func__ << endl;
+		cerr << "imgFilePath is empty!" << endl;
+		m_WholePictureSurf = CreateFallbackSurface(640, 480);
+		return;
+	}
+	// Loading an image and converting it to a single RGBA32 format:
+	SDL_Surface* loaded = IMG_Load(imgFilePath.c_str());
+	if (!loaded)
+	{
+		cerr << "Image loading failed for " << imgFilePath.c_str() << endl;
+		loaded = CreateFallbackSurface(640, 480);
+	}
+	m_WholePictureSurf = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_RGBA32);
+	SDL_DestroySurface(loaded);
 }
 
 void CAssemblePictureScreen::CreatePieces(int rows, int cols)
@@ -183,6 +227,7 @@ void CAssemblePictureScreen::OnMouseMove(float x, float y)
 {
 	if (m_DraggedGroup == -1)
 		return;
+
 	for (auto& p : m_Pieces)
 	{
 		if (p.groupId == m_DraggedGroup)
@@ -267,7 +312,8 @@ void CAssemblePictureScreen::OnMouseLBtnUp()
 
 void CAssemblePictureScreen::DrawScreen(SDL_Window *window)
 {
-	SDL_SetRenderDrawColor(m_Renderer, 24, 24, 37, 255);
+	SDL_SetRenderDrawColor(m_Renderer, c_BackgroundColor.r, 
+		c_BackgroundColor.g, c_BackgroundColor.b, c_BackgroundColor.a);
 	SDL_RenderClear(m_Renderer);
 
 	// Assembly board:
