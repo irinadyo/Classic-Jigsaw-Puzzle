@@ -1,0 +1,28 @@
+////////////////////////////////////////////////////////////////////////////////
+//
+// BasicScreen.h: contains class CBasicScreen with a basic interface for both 
+//   picture selection screen and puzzle assembling screen.
+//
+
+#pragma once
+
+#include <SDL3/SDL.h>
+
+class CBasicScreen
+{
+public:
+	CBasicScreen(SDL_Renderer* renderer, int allPlayAreaW, int allPlayAreaH);
+	virtual ~CBasicScreen() = default;
+
+	virtual void OnMouseLBtnDown(float x, float y) = 0;
+	virtual void OnMouseMove(float x, float y) = 0;
+	virtual void OnMouseLBtnUp() = 0;
+
+	virtual void DrawScreen(SDL_Window *window) = 0;
+
+protected:
+	SDL_Renderer* m_Renderer;
+	int m_AllPlayAreaW, m_AllPlayAreaH;
+
+	const SDL_Color c_BackgroundColor{ 24, 24, 37, 255 };
+};
