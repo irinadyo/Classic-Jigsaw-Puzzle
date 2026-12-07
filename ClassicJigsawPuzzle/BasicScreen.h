@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 //
-// BasicScreen.h: contains class CBasicScreen with a basic interface for both 
+// BasicScreen.h: contains CBasicScreen class with a basic interface for both 
 //   picture selection screen and puzzle assembling screen.
 //
 
