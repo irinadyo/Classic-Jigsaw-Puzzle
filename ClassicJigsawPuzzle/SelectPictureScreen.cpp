@@ -1,0 +1,186 @@
+////////////////////////////////////////////////////////////////////////////////
+//
+// SelectPictureScreen.cpp: implementation of CSelectPictureScreen class
+//
+
+#include "SelectPictureScreen.h"
+
+#include <experimental/filesystem>
+#include <iostream>
+#include <SDL3_image/SDL_image.h>
+
+using namespace std;
+namespace fs = experimental::filesystem;
+
+// Checks if an extension is an image
+bool IsImageExtension(const fs::path& ext)
+{
+	string extStr = ext.string();
+	// Convert to lowercase for correct comparison (.JPG -> .jpg)
+	transform(extStr.begin(), extStr.end(), extStr.begin(), ::tolower);
+
+	return (extStr == ".jpg" || extStr == ".jpeg" || 
+		extStr == ".png" || extStr == ".bmp" || 
+		extStr == ".gif" || extStr == ".tiff");
+}
+
+CSelectPictureScreen::CSelectPictureScreen(
+	SDL_Renderer* renderer, int allPlayAreaW, int allPlayAreaH)
+	:
+	CBasicScreen(renderer, allPlayAreaW, allPlayAreaH),
+	m_IndexOfSelectedPic(-1)
+{
+}
+
+CSelectPictureScreen::~CSelectPictureScreen()
+{
+	ClearPics();
+}
+
+void CSelectPictureScreen::CreatePics(const std::string &folderPath)
+{
+	// We destroy previous pictures if they exist
+	ClearPics();
+	m_AllPicsFilePath.clear();
+
+	if (fs::exists(folderPath) && fs::is_directory(folderPath))
+	{
+		for (const auto& entry : fs::directory_iterator(folderPath))
+		{
+			if (fs::is_regular_file(entry.status()))
+			{
+				if (IsImageExtension(entry.path().extension()))
+				{
+					SDL_Texture* tex = IMG_LoadTexture(m_Renderer, 
+						entry.path().string().c_str());
+					if (tex)
+					{
+						m_AllPicsTextures.push_back(tex);
+						m_AllPicsFilePath.push_back(entry.path().string());
+					}
+					else
+					{
+						cerr << "Failed to load image from " << entry.path() << endl;
+					}
+				}
+			}
+		}
+	}
+	else
+	{
+		cerr << "Directory " << folderPath << " not found!" << endl;
+	}
+
+	if (m_AllPicsTextures.size() == 0)
+	{
+		cerr << "No image files in " << folderPath << "!" << endl;
+	}
+	CalcPicsRects();
+}
+
+void CSelectPictureScreen::ClearPics()
+{
+	if (m_AllPicsTextures.size() == 0)
+		return;
+
+	for (auto& p : m_AllPicsTextures)
+	{
+		SDL_DestroyTexture(p);
+	}
+	m_AllPicsTextures.clear();
+}
+
+void CSelectPictureScreen::CalcPicsRects()
+{
+	m_AllPicsRects.clear();
+
+	// Grid (tile) parameters:
+	const float tileSize = 180.0f;	// same for width and height
+	const float padding = 16.0f;   // margin between tiles
+
+	// How many columns will fit within the window width:
+	int cols = std::max(1, static_cast<int>((m_AllPlayAreaW - padding) 
+		/ (tileSize + padding)));
+
+	// Calculating rects for cells backgrounds to show textures as a grid:
+	for (size_t i = 0; i < m_AllPicsTextures.size(); ++i)
+	{
+		int row = static_cast<int>(i) / cols;
+		int col = static_cast<int>(i) % cols;
+
+		float cellX = padding + col * (tileSize + padding);
+		float cellY = padding + row * (tileSize + padding);
+
+		// Rects for cells backgrounds:
+		SDL_FRect cellRect = { cellX, cellY, tileSize, tileSize };
+		m_AllPicsRects.push_back(cellRect);
+	}
+
+}
+
+void CSelectPictureScreen::OnMouseLBtnDown(float x, float y)
+{
+	const SDL_FPoint p{ x, y };
+	for (size_t i = 0; i < m_AllPicsRects.size(); i++)
+	{
+		if (SDL_PointInRectFloat(&p, &m_AllPicsRects[i]))
+		{
+			m_IndexOfSelectedPic = i;
+			break;
+		}
+	}
+}
+
+string CSelectPictureScreen::GetFilePathOfPicSelected()
+{
+	if (m_IndexOfSelectedPic >= 0 
+		&& static_cast<size_t>(m_IndexOfSelectedPic) < m_AllPicsFilePath.size())
+	{
+		return m_AllPicsFilePath[m_IndexOfSelectedPic];
+	}
+	return {};
+}
+
+void CSelectPictureScreen::DrawScreen(SDL_Window *window)
+{
+	SDL_SetRenderDrawColor(m_Renderer, c_BackgroundColor.r, 
+		c_BackgroundColor.g, c_BackgroundColor.b, c_BackgroundColor.a);
+	SDL_RenderClear(m_Renderer);
+
+	// Rendering textures as a grid while maintaining aspect ratio:
+	for (size_t i = 0; i < m_AllPicsTextures.size(); ++i) 
+	{
+		// Draw a cell's background:
+		if (m_IndexOfSelectedPic == i)
+			SDL_SetRenderDrawColor(m_Renderer, 50, 80, 155, 255);
+		else
+			SDL_SetRenderDrawColor(m_Renderer, 45, 45, 52, 255);
+
+		SDL_RenderFillRect(m_Renderer, &m_AllPicsRects[i]);
+
+		// Getting the original dimensions of the texture in SDL3:
+		float texW = 0.0f, texH = 0.0f;
+		SDL_GetTextureSize(m_AllPicsTextures[i], &texW, &texH);
+
+		// Fitting the image into the square without distorting the proportions:
+		float scale = min(m_AllPicsRects[i].w / texW, 
+			m_AllPicsRects[i].h / texH);
+		float dstW = texW * scale;
+		float dstH = texH * scale;
+
+		SDL_FRect dstRect = {
+			m_AllPicsRects[i].x + (m_AllPicsRects[i].w - dstW) * 0.5f, 
+			m_AllPicsRects[i].y + (m_AllPicsRects[i].h - dstH) * 0.5f, 
+			dstW, 
+			dstH
+		};
+
+		// The selected picture becomes slightly blue:
+		if (m_IndexOfSelectedPic == i)
+			SDL_SetTextureColorMod(m_AllPicsTextures[i], 150, 180, 255);
+
+		SDL_RenderTexture(m_Renderer, m_AllPicsTextures[i], nullptr, &dstRect);
+	}
+
+	SDL_RenderPresent(m_Renderer);
+}
