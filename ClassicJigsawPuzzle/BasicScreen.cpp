@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 //
-// BasicScreen.cpp: implementation of the class CBasicScreen
+// BasicScreen.cpp: implementation of CBasicScreen class 
 //
 
 #include "BasicScreen.h"

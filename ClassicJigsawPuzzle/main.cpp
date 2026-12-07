@@ -36,7 +36,7 @@ int main(int argc, char* argv[])
 
 	// Creating a screen for assembling picture with a fallback surface 
 	//   instead of an image. The image will be replaced later. 
-	CAssemblePictureScreen assemblePicturePage(renderer, WIN_W, WIN_H);
+	CAssemblePictureScreen assemblePictureScreen(renderer, WIN_W, WIN_H);
 
 	bool running = true;
 	SDL_Event event;
@@ -70,10 +70,10 @@ int main(int argc, char* argv[])
 				{
 					if (!selectPictureScreen.GetFilePathOfPicSelected().empty())
 					{
-						assemblePicturePage.SetPicture(
+						assemblePictureScreen.SetPicture(
 							selectPictureScreen.GetFilePathOfPicSelected());
-						assemblePicturePage.CreatePieces(ROWS, COLS);
-						pCurrScreen = &assemblePicturePage;
+						assemblePictureScreen.CreatePieces(ROWS, COLS);
+						pCurrScreen = &assemblePictureScreen;
 						isSelectionNotAssemblimg = false;
 					}
 				}
