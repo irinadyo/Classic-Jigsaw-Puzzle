@@ -24,12 +24,24 @@
     <ClCompile Include="AssemblePictureScreen.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="SelectPictureScreen.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="BasicScreen.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GameElements.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="AssemblePictureScreen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="SelectPictureScreen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="BasicScreen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

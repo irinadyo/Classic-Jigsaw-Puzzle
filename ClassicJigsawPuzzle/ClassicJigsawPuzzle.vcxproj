@@ -123,11 +123,15 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="BasicScreen.cpp" />
+    <ClCompile Include="SelectPictureScreen.cpp" />
     <ClCompile Include="GameElements.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="AssemblePictureScreen.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="BasicScreen.h" />
+    <ClInclude Include="SelectPictureScreen.h" />
     <ClInclude Include="GameElements.h" />
     <ClInclude Include="AssemblePictureScreen.h" />
   </ItemGroup>
