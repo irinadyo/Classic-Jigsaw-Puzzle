@@ -1,0 +1,187 @@
+////////////////////////////////////////////////////////////////////////////////
+//
+// Firework.cpp: implementation of CFirework class 
+//
+
+#include "Firework.h"
+
+#include <iostream>
+
+using namespace std;
+
+CFirework::CFirework() 
+	:
+	m_Renderer(nullptr),
+	m_WindowW(400),
+	m_WindowH(300),
+	m_FireworkDuration(c_DefaultFireworkDuration),
+	m_TimeBetweenBlasts(c_DefaultTimeBetweenBlasts),
+	m_FireworkIsActive(false),
+	m_FireworkStartTime(0),
+	m_LastTimeOfCalcAndDraw(0),
+	m_LastBlastTime(0),
+	m_RandomGenerator(m_RandomDevice())
+{
+}
+
+void CFirework::SetRenderingParameters(SDL_Renderer* renderer, int windowW, 
+	int windowH)
+{
+	m_Renderer = renderer;
+	m_WindowW = windowW;
+	m_WindowH = windowH;
+
+	if (m_Renderer == nullptr || m_WindowW <= 0 || m_WindowH <= 0)
+	{
+		cerr << "Error in " << __func__ << endl;
+		if (m_Renderer == nullptr)
+			cerr << "m_Renderer = " << m_Renderer << endl;
+		if (m_WindowW <= 0)
+			cerr << "m_WindowW = " << m_WindowW << endl;
+		if (m_WindowH <= 0)
+			cerr << "m_WindowH = " << m_WindowH << endl;
+	}
+}
+
+void CFirework::StartFireworkForVictory()
+{
+	StartFireworkForVictory(c_DefaultFireworkDuration, 
+		c_DefaultTimeBetweenBlasts);
+}
+
+void CFirework::StartFireworkForVictory(float fireworkDuration, 
+	float timeBetweenBlasts)
+{
+	m_FireworkDuration = fireworkDuration;
+	m_TimeBetweenBlasts = timeBetweenBlasts;
+	m_FireworkIsActive = true;
+	m_FireworkStartTime = 0;	// will be updated in CalcAndDrawFirework()
+
+	// The first blast at the center of the window
+	SpawnBlast(m_WindowW / 2.f, m_WindowH / 2.f);
+}
+
+void CFirework::SpawnBlast(float cx, float cy)
+{
+	const int count = 150; // number of sparks
+
+	// Random bright color for the entire blast:
+	uniform_int_distribution<int> distColor(100, 255);
+	Uint8 r = distColor(m_RandomGenerator);
+	Uint8 g = distColor(m_RandomGenerator);
+	Uint8 b = distColor(m_RandomGenerator);
+
+	for (int i = 0; i < count; ++i)
+	{
+		// Random angle from 0 to 2*PI:
+		uniform_real_distribution<float> distAngle(0.f, 2.f * 3.14159265f);
+		float angle = distAngle(m_RandomGenerator);
+		// Random expansion speed:
+		uniform_real_distribution<float> distSpeed(50.f, 250.f);
+		float speed = distSpeed(m_RandomGenerator);
+
+		Particle p;
+		p.x = cx;
+		p.y = cy;
+		p.vx = cos(angle) * speed;
+		p.vy = sin(angle) * speed;
+		p.r = r;
+		p.g = g;
+		p.b = b;
+		uniform_real_distribution<float> distMaxLife(1.8f, 2.5f);
+		p.maxLife = distMaxLife(m_RandomGenerator);
+		p.life = p.maxLife;
+
+		m_AllParticles.push_back(p);
+	}
+}
+
+void CFirework::DisableFirework()
+{
+	m_FireworkIsActive = false;
+	m_FireworkStartTime = 0;
+	ClearParticles();
+}
+
+void CFirework::CalcAndDrawFirework()
+{
+	if (!m_FireworkIsActive)
+		return;
+
+	if (m_FireworkStartTime == 0)
+	{	// So this method is called for the first time after the current 
+		//   firework started.
+		m_FireworkStartTime = SDL_GetTicks();
+		m_LastTimeOfCalcAndDraw = m_LastBlastTime = SDL_GetTicks();
+	}
+
+	Uint64 currentTime = SDL_GetTicks();
+	if ((currentTime - m_FireworkStartTime) / 1000.f >= m_FireworkDuration)
+	{
+		DisableFirework();
+		return;
+	}
+
+	float dt = (currentTime - m_LastTimeOfCalcAndDraw) / 1000.0f;
+
+	// Enable color blending for smooth fading (transparency)
+	SDL_SetRenderDrawBlendMode(m_Renderer, SDL_BLENDMODE_BLEND);
+
+	// The time for a next blast:
+	if ((currentTime - m_LastBlastTime) / 1000.f >= m_TimeBetweenBlasts) 
+	{
+		m_LastBlastTime = SDL_GetTicks();
+		uniform_real_distribution<float> distX(100.f, 
+			static_cast<float>(m_WindowW - 101));
+		uniform_real_distribution<float> distY(50.f, 
+			static_cast<float>(m_WindowH - 51));
+		float rx = distX(m_RandomGenerator);
+		float ry = distY(m_RandomGenerator);
+		SpawnBlast(rx, ry);
+	}
+
+	// Particles physics update:
+	const float gravity = 180.0f; // gravity
+	const float drag = 0.98f;     // air resistance
+
+	for (size_t i = 0; i < m_AllParticles.size(); )
+	{
+		m_AllParticles[i].life -= dt;
+		if (m_AllParticles[i].life <= 0.0f)
+		{
+			// Removing the extinguished particle:
+			m_AllParticles[i] = m_AllParticles.back();
+			m_AllParticles.pop_back();
+		}
+		else 
+		{
+			m_AllParticles[i].vx *= drag;
+			m_AllParticles[i].vy *= drag;
+			m_AllParticles[i].vy += gravity * dt;
+
+			m_AllParticles[i].x += m_AllParticles[i].vx * dt;
+			m_AllParticles[i].y += m_AllParticles[i].vy * dt;
+			++i;
+		}
+	}
+
+	// Particles rendering:
+	for (const auto& p : m_AllParticles)
+	{
+		// Transparency decreases as the particle fades away
+		Uint8 alpha = static_cast<Uint8>((p.life / p.maxLife) * 255.0f);
+		SDL_SetRenderDrawColor(m_Renderer, p.r, p.g, p.b, alpha);
+
+		// Drawing the particle as a small 3x3 pixel square for better 
+		//   visibility
+		SDL_FRect rect = { p.x - 1.5f, p.y - 1.5f, 3.0f, 3.0f };
+		SDL_RenderFillRect(m_Renderer, &rect);
+	}
+
+	m_LastTimeOfCalcAndDraw = SDL_GetTicks();
+}
+
+void CFirework::ClearParticles()
+{
+	m_AllParticles.clear();
+}
