@@ -18,7 +18,7 @@ public:
 	virtual void OnMouseMove(float x, float y) = 0;
 	virtual void OnMouseLBtnUp() = 0;
 
-	virtual void DrawScreen(SDL_Window *window) = 0;
+	virtual void DrawScreen() = 0;
 
 protected:
 	SDL_Renderer* m_Renderer;

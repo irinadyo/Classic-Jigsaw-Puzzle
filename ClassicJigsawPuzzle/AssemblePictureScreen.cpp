@@ -312,7 +312,7 @@ void CAssemblePictureScreen::OnMouseLBtnUp()
 	m_DraggedGroup = -1;
 }
 
-void CAssemblePictureScreen::DrawScreen(SDL_Window *window)
+void CAssemblePictureScreen::DrawScreen()
 {
 	SDL_SetRenderDrawColor(m_Renderer, c_BackgroundColor.r, 
 		c_BackgroundColor.g, c_BackgroundColor.b, c_BackgroundColor.a);
@@ -347,8 +347,6 @@ void CAssemblePictureScreen::DrawScreen(SDL_Window *window)
 
 	if (countOfMagnetizedPuzzles == m_Pieces.size() && !m_IsVictory)
 	{
-		//SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, 
-		//	"Congratulations", "You won!", window);
 		m_FireworkForVictory.StartFireworkForVictory();
 		m_IsVictory = true;
 	}

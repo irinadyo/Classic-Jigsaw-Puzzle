@@ -47,7 +47,7 @@ public:
 	//   gluing with adjacent neighbors
 	void OnMouseLBtnUp() override;
 
-	void DrawScreen(SDL_Window *window) override;
+	void DrawScreen() override;
 
 	void OnSwitchingToSelectPictureScreen();
 
