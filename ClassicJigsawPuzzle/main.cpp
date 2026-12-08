@@ -8,7 +8,6 @@
 
 #include "AssemblePictureScreen.h"
 #include "BasicScreen.h"
-#include "GameElements.h"
 #include "SelectPictureScreen.h"
 
 using namespace std;
