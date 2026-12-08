@@ -51,24 +51,30 @@ CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer,
 	LoadPictureFromFile(imgFilePath);
 }
 
-void CAssemblePictureScreen::ClearAll()
+void CAssemblePictureScreen::ClearAndResetAll()
 {
 	for (auto& p : m_Pieces)
 	{
 		if (p.texture)
 			SDL_DestroyTexture(p.texture);
 	}
+	m_Pieces.clear();
 	SDL_DestroySurface(m_WholePictureSurf);
+	m_WholePictureSurf = nullptr;
+
+	m_IsVictory = false;
+	m_DraggedGroup = -1;
+	m_MagnetizedGroupIds.clear();
 }
 
 CAssemblePictureScreen::~CAssemblePictureScreen()
 {
-	ClearAll();
+	ClearAndResetAll();
 }
 
 void CAssemblePictureScreen::SetPicture(std::string &imgFilePath)
 {
-	ClearAll();
+	ClearAndResetAll();
 	LoadPictureFromFile(imgFilePath);
 }
 
@@ -355,5 +361,5 @@ void CAssemblePictureScreen::DrawScreen()
 void CAssemblePictureScreen::OnSwitchingToSelectPictureScreen()
 {
 	m_FireworkForVictory.DisableFirework();
-	ClearAll();
+	ClearAndResetAll();
 }

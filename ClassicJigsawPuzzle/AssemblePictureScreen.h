@@ -52,8 +52,8 @@ public:
 	void OnSwitchingToSelectPictureScreen();
 
 private:
-	// Clears SDL surfaces and textures
-	void ClearAll();
+	// Clears SDL surfaces and textures, resets initial parameters of the game
+	void ClearAndResetAll();
 
 	// Helper for other methods. Loads a new picture from imgFilePath. If 
 	//   loading failed, creates a backfall surface for the picture.
