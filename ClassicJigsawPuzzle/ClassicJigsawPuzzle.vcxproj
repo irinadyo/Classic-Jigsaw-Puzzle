@@ -126,7 +126,6 @@
     <ClCompile Include="BasicScreen.cpp" />
     <ClCompile Include="Firework.cpp" />
     <ClCompile Include="SelectPictureScreen.cpp" />
-    <ClCompile Include="GameElements.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="AssemblePictureScreen.cpp" />
   </ItemGroup>
@@ -134,7 +133,6 @@
     <ClInclude Include="BasicScreen.h" />
     <ClInclude Include="Firework.h" />
     <ClInclude Include="SelectPictureScreen.h" />
-    <ClInclude Include="GameElements.h" />
     <ClInclude Include="AssemblePictureScreen.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
