@@ -28,7 +28,7 @@ public:
 	std::string GetFilePathOfPicSelected();
 	void UndoSelection() { m_IndexOfSelectedPic = -1; }
 
-	void DrawScreen(SDL_Window *window) override;
+	void DrawScreen() override;
 
 private:
 	// Clears SDL textures related to pictures and the vector where they are 

@@ -98,7 +98,7 @@ int main(int argc, char* argv[])
 		}
 
 		// Rendering:
-		pCurrScreen->DrawScreen(window);
+		pCurrScreen->DrawScreen();
 	}
 
 	// Resource cleanup:
