@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "BasicScreen.h"
+#include "Firework.h"
 #include "GameElements.h"
 
 //   CAssemblePictureScreen class prepares puzzles (pieces) from a picture, 
@@ -48,6 +49,8 @@ public:
 
 	void DrawScreen(SDL_Window *window) override;
 
+	void OnSwitchingToSelectPictureScreen();
+
 private:
 	// Clears SDL surfaces and textures
 	void ClearAll();
@@ -66,4 +69,6 @@ private:
 	std::set<int> m_MagnetizedGroupIds;
 	int m_DraggedGroup;
 	bool m_IsVictory;
+
+	CFirework m_FireworkForVictory;
 };

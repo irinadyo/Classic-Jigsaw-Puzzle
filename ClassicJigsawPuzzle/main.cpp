@@ -89,6 +89,7 @@ int main(int argc, char* argv[])
 				// Now the N key turns on the picture selection screen:
 				if (event.key.key == SDLK_N && !isSelectionNotAssemblimg)
 				{
+					assemblePictureScreen.OnSwitchingToSelectPictureScreen();
 					pCurrScreen = &selectPictureScreen;
 					selectPictureScreen.UndoSelection();
 					isSelectionNotAssemblimg = true;

@@ -24,6 +24,8 @@ CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer,
 	{
 		m_WholePictureSurf = CreateFallbackSurface(640, 480);
 	}
+	m_FireworkForVictory.SetRenderingParameters(renderer, allPlayAreaW, 
+		allPlayAreaH);
 }
 
 CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer, 
@@ -338,12 +340,22 @@ void CAssemblePictureScreen::DrawScreen(SDL_Window *window)
 		}
 	}
 
+	if (m_IsVictory && m_FireworkForVictory.IsFireworkActive())
+		m_FireworkForVictory.CalcAndDrawFirework();
+
 	SDL_RenderPresent(m_Renderer);
 
 	if (countOfMagnetizedPuzzles == m_Pieces.size() && !m_IsVictory)
 	{
-		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, 
-			"Congratulations", "You won!", window);
+		//SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, 
+		//	"Congratulations", "You won!", window);
+		m_FireworkForVictory.StartFireworkForVictory();
 		m_IsVictory = true;
 	}
+}
+
+void CAssemblePictureScreen::OnSwitchingToSelectPictureScreen()
+{
+	m_FireworkForVictory.DisableFirework();
+	ClearAll();
 }
