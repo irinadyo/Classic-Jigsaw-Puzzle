@@ -124,6 +124,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="BasicScreen.cpp" />
+    <ClCompile Include="Firework.cpp" />
     <ClCompile Include="SelectPictureScreen.cpp" />
     <ClCompile Include="GameElements.cpp" />
     <ClCompile Include="main.cpp" />
@@ -131,6 +132,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BasicScreen.h" />
+    <ClInclude Include="Firework.h" />
     <ClInclude Include="SelectPictureScreen.h" />
     <ClInclude Include="GameElements.h" />
     <ClInclude Include="AssemblePictureScreen.h" />
