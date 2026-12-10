@@ -8,6 +8,24 @@
 
 #include <random>
 
+// Universal string formatting 
+template <typename... Args>
+std::string stringf(const char* format, Args... args)
+{
+	// Ñalculating the required buffer size (+1 for terminal zero '\0'):
+	int size = std::snprintf(nullptr, 0, format, args...) + 1;
+	if (size <= 0)
+	{
+		return {};
+	}
+
+	std::vector<char> buf(size);
+	std::snprintf(buf.data(), size, format, args...);
+
+	// Return string without the extra '\0' at the end
+	return std::string(buf.data(), buf.data() + size - 1);
+}
+
 // CGame class contains the main program cycle and additional universal stuff 
 //   like a random generator. It is designed as a singlton.
 class CGame
