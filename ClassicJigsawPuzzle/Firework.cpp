@@ -4,6 +4,7 @@
 //
 
 #include "Firework.h"
+#include "Game.h"
 
 #include <iostream>
 
@@ -19,8 +20,7 @@ CFirework::CFirework()
 	m_FireworkIsActive(false),
 	m_FireworkStartTime(0),
 	m_LastTimeOfCalcAndDraw(0),
-	m_LastBlastTime(0),
-	m_RandomGenerator(m_RandomDevice())
+	m_LastBlastTime(0)
 {
 }
 
@@ -65,20 +65,22 @@ void CFirework::SpawnBlast(float cx, float cy)
 {
 	const int count = 150; // number of sparks
 
+	mt19937& randomGen = CGame::GetInstance().GetRandomGen();
+
 	// Random bright color for the entire blast:
 	uniform_int_distribution<int> distColor(100, 255);
-	Uint8 r = distColor(m_RandomGenerator);
-	Uint8 g = distColor(m_RandomGenerator);
-	Uint8 b = distColor(m_RandomGenerator);
+	Uint8 r = distColor(randomGen);
+	Uint8 g = distColor(randomGen);
+	Uint8 b = distColor(randomGen);
 
 	for (int i = 0; i < count; ++i)
 	{
 		// Random angle from 0 to 2*PI:
 		uniform_real_distribution<float> distAngle(0.f, 2.f * 3.14159265f);
-		float angle = distAngle(m_RandomGenerator);
+		float angle = distAngle(randomGen);
 		// Random expansion speed:
 		uniform_real_distribution<float> distSpeed(50.f, 250.f);
-		float speed = distSpeed(m_RandomGenerator);
+		float speed = distSpeed(randomGen);
 
 		Particle p;
 		p.x = cx;
@@ -89,7 +91,7 @@ void CFirework::SpawnBlast(float cx, float cy)
 		p.g = g;
 		p.b = b;
 		uniform_real_distribution<float> distMaxLife(1.8f, 2.5f);
-		p.maxLife = distMaxLife(m_RandomGenerator);
+		p.maxLife = distMaxLife(randomGen);
 		p.life = p.maxLife;
 
 		m_AllParticles.push_back(p);
@@ -131,12 +133,13 @@ void CFirework::CalcAndDrawFirework()
 	if ((currentTime - m_LastBlastTime) / 1000.f >= m_TimeBetweenBlasts) 
 	{
 		m_LastBlastTime = SDL_GetTicks();
+		mt19937& randomGen = CGame::GetInstance().GetRandomGen();
 		uniform_real_distribution<float> distX(100.f, 
 			static_cast<float>(m_WindowW - 101));
 		uniform_real_distribution<float> distY(50.f, 
 			static_cast<float>(m_WindowH - 51));
-		float rx = distX(m_RandomGenerator);
-		float ry = distY(m_RandomGenerator);
+		float rx = distX(randomGen);
+		float ry = distY(randomGen);
 		SpawnBlast(rx, ry);
 	}
 

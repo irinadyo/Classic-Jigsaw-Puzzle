@@ -4,6 +4,7 @@
 //
 
 # include "AssemblePictureScreen.h"
+#include "Game.h"
 
 #include <SDL3_image/SDL_image.h>
 #include <algorithm>
@@ -110,7 +111,7 @@ void CAssemblePictureScreen::CreatePieces(int rows, int cols)
 	m_BoardOrigin = { (m_AllPlayAreaW - m_WholePictureW) / 2.0f, 
 		(m_AllPlayAreaH - m_WholePictureH) / 2.0f };
 
-	mt19937 rng(random_device{}());
+	mt19937& randomGen = CGame::GetInstance().GetRandomGen();
 	uniform_int_distribution<int> sideDist(0, 1);
 	uniform_real_distribution<float> randX(
 		20.0f, m_AllPlayAreaW - m_PieceW - padX * 2 - 20.0f);
@@ -136,14 +137,14 @@ void CAssemblePictureScreen::CreatePieces(int rows, int cols)
 
 			p.top = (row == 0)? 
 				0 : -m_Pieces[(row - 1) * cols + column].bottom;
-			p.right = (column == cols - 1) ? 0 : (sideDist(rng) ? 1 : -1);
-			p.bottom = (row == rows - 1) ? 0 : (sideDist(rng) ? 1 : -1);
+			p.right = (column == cols - 1) ? 0 : (sideDist(randomGen) ? 1 : -1);
+			p.bottom = (row == rows - 1) ? 0 : (sideDist(randomGen) ? 1 : -1);
 			p.left = (column == 0)? 
 				0 : -m_Pieces[row * cols + (column - 1)].right;
 
 			p.correctPos = { m_BoardOrigin.x + column * m_PieceW - padX, 
 				m_BoardOrigin.y + row * m_PieceH - padY };
-			p.pos = { randX(rng), randY(rng) };
+			p.pos = { randX(randomGen), randY(randomGen) };
 
 			p.w = static_cast<int>(m_PieceW + padX * 2);
 			p.h = static_cast<int>(m_PieceH + padY * 2);
