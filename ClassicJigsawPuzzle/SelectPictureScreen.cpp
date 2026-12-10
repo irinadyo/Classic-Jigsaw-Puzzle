@@ -4,6 +4,7 @@
 //
 
 #include "SelectPictureScreen.h"
+#include "Game.h"
 
 #include <experimental/filesystem>
 #include <SDL3_image/SDL_image.h>
@@ -59,9 +60,9 @@ void CSelectPictureScreen::CreatePics(const std::string &folderPath)
 					}
 					else
 					{
-						SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
-							"Failed to load image from %s", 
-							entry.path().c_str());
+						CGame::GetInstance().ShowMessageAndLog("Error", 
+							stringf("Failed to load image from %s", 
+								entry.path().c_str()));
 					}
 				}
 			}
@@ -69,16 +70,16 @@ void CSelectPictureScreen::CreatePics(const std::string &folderPath)
 	}
 	else
 	{
-		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
-			"Directory %s not found!", 
-			folderPath.c_str());
+		CGame::GetInstance().ShowMessageAndLog("Error", 
+			stringf("Directory %s not found!", 
+				folderPath.c_str()));
 	}
 
 	if (m_AllPicsTextures.size() == 0)
 	{
-		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
-			"No image files in %s!", 
-			folderPath.c_str());
+		CGame::GetInstance().ShowMessageAndLog("Error", 
+			stringf("No image files in %s!", 
+				folderPath.c_str()));
 	}
 	CalcPicsRects();
 }
