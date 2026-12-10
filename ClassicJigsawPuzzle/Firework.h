@@ -68,7 +68,4 @@ private:
 
 	// Particles for all the blasts of the current firework
 	std::vector<Particle> m_AllParticles;
-
-	std::random_device m_RandomDevice;
-	std::mt19937 m_RandomGenerator;
 };
