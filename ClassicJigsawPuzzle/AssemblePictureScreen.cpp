@@ -91,8 +91,8 @@ void CAssemblePictureScreen::LoadPictureFromFile(string &imgFilePath)
 	SDL_Surface* loaded = IMG_Load(imgFilePath.c_str());
 	if (!loaded)
 	{
-		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
-			"Image loading failed for %s!", imgFilePath.c_str());
+		CGame::GetInstance().ShowMessageAndLog("Error", 
+			stringf("Image loading failed for %s!", imgFilePath.c_str()));
 		loaded = CreateFallbackSurface(640, 480);
 	}
 	m_WholePictureSurf = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_RGBA32);
