@@ -6,8 +6,6 @@
 #include "Firework.h"
 #include "Game.h"
 
-#include <iostream>
-
 using namespace std;
 
 CFirework::CFirework() 
@@ -31,15 +29,20 @@ void CFirework::SetRenderingParameters(SDL_Renderer* renderer, int windowW,
 	m_WindowW = windowW;
 	m_WindowH = windowH;
 
-	if (m_Renderer == nullptr || m_WindowW <= 0 || m_WindowH <= 0)
+	if (m_Renderer == nullptr)
 	{
-		cerr << "Error in " << __func__ << endl;
-		if (m_Renderer == nullptr)
-			cerr << "m_Renderer = " << m_Renderer << endl;
-		if (m_WindowW <= 0)
-			cerr << "m_WindowW = " << m_WindowW << endl;
-		if (m_WindowH <= 0)
-			cerr << "m_WindowH = " << m_WindowH << endl;
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
+			"Error in %s: renderer == nullptr", __func__);
+	}
+	if (m_WindowW <= 0)
+	{
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
+			"Error in %s: m_WindowW == %d", __func__, m_WindowW);
+	}
+	if (m_WindowH <= 0)
+	{
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
+			"Error in %s: m_WindowH == %d", __func__, m_WindowH);
 	}
 }
 

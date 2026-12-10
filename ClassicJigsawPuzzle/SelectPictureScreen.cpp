@@ -6,7 +6,6 @@
 #include "SelectPictureScreen.h"
 
 #include <experimental/filesystem>
-#include <iostream>
 #include <SDL3_image/SDL_image.h>
 
 using namespace std;
@@ -60,7 +59,9 @@ void CSelectPictureScreen::CreatePics(const std::string &folderPath)
 					}
 					else
 					{
-						cerr << "Failed to load image from " << entry.path() << endl;
+						SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
+							"Failed to load image from %s", 
+							entry.path().c_str());
 					}
 				}
 			}
@@ -68,12 +69,16 @@ void CSelectPictureScreen::CreatePics(const std::string &folderPath)
 	}
 	else
 	{
-		cerr << "Directory " << folderPath << " not found!" << endl;
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
+			"Directory %s not found!", 
+			folderPath.c_str());
 	}
 
 	if (m_AllPicsTextures.size() == 0)
 	{
-		cerr << "No image files in " << folderPath << "!" << endl;
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
+			"No image files in %s!", 
+			folderPath.c_str());
 	}
 	CalcPicsRects();
 }
