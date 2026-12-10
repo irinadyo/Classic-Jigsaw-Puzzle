@@ -19,8 +19,34 @@ CGame& CGame::GetInstance()
 
 CGame::CGame()
 	:
+	m_MainWindow(nullptr),
 	m_RandomGenerator(m_RandomDevice())
 {
+}
+
+void CGame::ShowMessage(const string &title, const string &message, 
+	SDL_MessageBoxFlags flags)
+{
+	SDL_ShowSimpleMessageBox(flags, title.c_str(), message.c_str(), 
+		m_MainWindow);
+}
+
+void CGame::ShowMessageAndLog(const std::string &title, 
+	const std::string &message, SDL_MessageBoxFlags flags)
+{
+	ShowMessage(title, message, flags);
+	if (flags & SDL_MESSAGEBOX_ERROR)
+	{
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, message.c_str());
+	}
+	else if (flags & SDL_MESSAGEBOX_WARNING)
+	{
+		SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, message.c_str());
+	}
+	else
+	{
+		SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, message.c_str());
+	}
 }
 
 int CGame::Run()
@@ -37,9 +63,9 @@ int CGame::Run()
 		return 1;
 	}
 
-	SDL_Window* window = SDL_CreateWindow("Classic Jigsaw Puzzle", 
+	m_MainWindow = SDL_CreateWindow("Classic Jigsaw Puzzle", 
 		WIN_W, WIN_H, 0);
-	SDL_Renderer* renderer = SDL_CreateRenderer(window, nullptr);
+	SDL_Renderer* renderer = SDL_CreateRenderer(m_MainWindow, nullptr);
 	SDL_SetRenderVSync(renderer, 1);
 
 	CSelectPictureScreen selectPictureScreen(renderer, WIN_W, WIN_H);
@@ -114,7 +140,7 @@ int CGame::Run()
 
 	// Resource cleanup:
 	SDL_DestroyRenderer(renderer);
-	SDL_DestroyWindow(window);
+	SDL_DestroyWindow(m_MainWindow);
 	SDL_Quit();
 
 	return 0;

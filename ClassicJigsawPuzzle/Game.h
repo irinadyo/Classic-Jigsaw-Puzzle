@@ -7,6 +7,7 @@
 #pragma once
 
 #include <random>
+#include <SDL3/SDL.h>
 
 // Universal string formatting 
 template <typename... Args>
@@ -46,9 +47,20 @@ public:
 	// Gets random generator
 	std::mt19937& GetRandomGen() { return m_RandomGenerator; }
 
+	void ShowMessage(const std::string &title, const std::string &message, 
+		SDL_MessageBoxFlags flags = SDL_MESSAGEBOX_ERROR);
+	// Shows the message and logs to debug thread (OutputDebugString in 
+	//   Windows). The log priority level depends on flags (error, warning 
+	//   or info).
+	void ShowMessageAndLog(const std::string &title, 
+		const std::string &message, 
+		SDL_MessageBoxFlags flags = SDL_MESSAGEBOX_ERROR);
+
 private:
 	CGame();
 	~CGame() = default;
+
+	SDL_Window *m_MainWindow;
 
 	// Random generation:
 	std::random_device m_RandomDevice;
