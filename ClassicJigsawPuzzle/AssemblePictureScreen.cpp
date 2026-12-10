@@ -8,7 +8,6 @@
 
 #include <SDL3_image/SDL_image.h>
 #include <algorithm>
-#include <iostream>
 #include <random>
 #include <set>
 
@@ -36,8 +35,8 @@ CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer,
 {
 	if (surf == nullptr)
 	{
-		cerr << "Error in " << __func__ << endl;
-		cerr << "surf = " << surf << endl;
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
+			"Error in %s: surf == nullptr.", __func__);
 		m_WholePictureSurf = CreateFallbackSurface(640, 480);
 	}
 	else
@@ -83,8 +82,8 @@ void CAssemblePictureScreen::LoadPictureFromFile(string &imgFilePath)
 {
 	if (imgFilePath.empty())
 	{
-		cerr << "Error in " << __func__ << endl;
-		cerr << "imgFilePath is empty!" << endl;
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
+			"Error in %s: imgFilePath is empty!", __func__);
 		m_WholePictureSurf = CreateFallbackSurface(640, 480);
 		return;
 	}
@@ -92,7 +91,8 @@ void CAssemblePictureScreen::LoadPictureFromFile(string &imgFilePath)
 	SDL_Surface* loaded = IMG_Load(imgFilePath.c_str());
 	if (!loaded)
 	{
-		cerr << "Image loading failed for " << imgFilePath.c_str() << endl;
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
+			"Image loading failed for %s!", imgFilePath.c_str());
 		loaded = CreateFallbackSurface(640, 480);
 	}
 	m_WholePictureSurf = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_RGBA32);

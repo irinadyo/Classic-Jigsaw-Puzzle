@@ -5,8 +5,6 @@
 
 #include "Game.h"
 
-#include <iostream>
-
 #include "AssemblePictureScreen.h"
 #include "BasicScreen.h"
 #include "SelectPictureScreen.h"
@@ -34,7 +32,8 @@ int CGame::Run()
 
 	if (!SDL_Init(SDL_INIT_VIDEO))
 	{
-		cerr << "SDL_Init Error: " << SDL_GetError() << "\n";
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "SDL_Init Error: %s", 
+			SDL_GetError());
 		return 1;
 	}
 
