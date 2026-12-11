@@ -41,4 +41,10 @@ private:
 	std::vector<std::string> m_AllPicsFilePath;
 	std::vector<SDL_FRect> m_AllPicsRects;
 	int m_IndexOfSelectedPic;
+
+	// If this parameter > 0, it is used as a fixed number of columns when 
+	//   pictures are drawn as a grid at the center of the window. 
+	// Otherwise pictures are drawn row by row from the top left corner 
+	//   without a strict grid structure.
+	const int c_FixedNumOfCols = 4;
 };
