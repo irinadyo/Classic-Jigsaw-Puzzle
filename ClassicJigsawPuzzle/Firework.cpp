@@ -68,7 +68,7 @@ void CFirework::SpawnBlast(float cx, float cy)
 {
 	const int count = 150; // number of sparks
 
-	mt19937& randomGen = CGame::GetInstance().GetRandomGen();
+	CNonCopyableRng& randomGen = CGame::GetInstance().GetRandomGen();
 
 	// Random bright color for the entire blast:
 	uniform_int_distribution<int> distColor(100, 255);
@@ -136,7 +136,7 @@ void CFirework::CalcAndDrawFirework()
 	if ((currentTime - m_LastBlastTime) / 1000.f >= m_TimeBetweenBlasts) 
 	{
 		m_LastBlastTime = SDL_GetTicks();
-		mt19937& randomGen = CGame::GetInstance().GetRandomGen();
+		CNonCopyableRng& randomGen = CGame::GetInstance().GetRandomGen();
 		uniform_real_distribution<float> distX(100.f, 
 			static_cast<float>(m_WindowW - 101));
 		uniform_real_distribution<float> distY(50.f, 
