@@ -104,9 +104,24 @@ void CSelectPictureScreen::CalcPicsRects()
 	const float tileSize = 180.0f;	// same for width and height
 	const float padding = 16.0f;   // margin between tiles
 
-	// How many columns will fit within the window width:
-	int cols = std::max(1, static_cast<int>((m_AllPlayAreaW - padding) 
-		/ (tileSize + padding)));
+	// The number of columns:
+	const int cols = (c_FixedNumOfCols > 0)? c_FixedNumOfCols 
+		: std::max(1, static_cast<int>((m_AllPlayAreaW - padding) 
+			/ (tileSize + padding)));
+
+	// gridWidth and gridHeight are only used if c_FixedNumOfCols > 0:
+	const int gridWidth = (c_FixedNumOfCols > 0)? 
+		static_cast<int>(tileSize) * c_FixedNumOfCols 
+			+ static_cast<int>(padding) * (c_FixedNumOfCols + 1) : 0;
+	const int gridHeight = (c_FixedNumOfCols > 0)? 
+		(m_AllPicsTextures.size() / c_FixedNumOfCols) 
+		* static_cast<int>(tileSize) + (m_AllPicsTextures.size() 
+			/ c_FixedNumOfCols + 1) * static_cast<int>(padding) : 0;
+
+	const int startX = (c_FixedNumOfCols > 0)? 
+		(m_AllPlayAreaW - gridWidth) / 2 : 0;
+	const int startY = (c_FixedNumOfCols > 0)? 
+		(m_AllPlayAreaH - gridHeight) / 2 : 0;
 
 	// Calculating rects for cells backgrounds to show textures as a grid:
 	for (size_t i = 0; i < m_AllPicsTextures.size(); ++i)
@@ -114,8 +129,8 @@ void CSelectPictureScreen::CalcPicsRects()
 		int row = static_cast<int>(i) / cols;
 		int col = static_cast<int>(i) % cols;
 
-		float cellX = padding + col * (tileSize + padding);
-		float cellY = padding + row * (tileSize + padding);
+		float cellX = startX + padding + col * (tileSize + padding);
+		float cellY = startY + padding + row * (tileSize + padding);
 
 		// Rects for cells backgrounds:
 		SDL_FRect cellRect = { cellX, cellY, tileSize, tileSize };
