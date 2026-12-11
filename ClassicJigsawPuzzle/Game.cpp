@@ -19,8 +19,7 @@ CGame& CGame::GetInstance()
 
 CGame::CGame()
 	:
-	m_MainWindow(nullptr),
-	m_RandomGenerator(m_RandomDevice())
+	m_MainWindow(nullptr)
 {
 }
 

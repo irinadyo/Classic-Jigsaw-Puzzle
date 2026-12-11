@@ -111,7 +111,7 @@ void CAssemblePictureScreen::CreatePieces(int rows, int cols)
 	m_BoardOrigin = { (m_AllPlayAreaW - m_WholePictureW) / 2.0f, 
 		(m_AllPlayAreaH - m_WholePictureH) / 2.0f };
 
-	mt19937& randomGen = CGame::GetInstance().GetRandomGen();
+	CNonCopyableRng& randomGen = CGame::GetInstance().GetRandomGen();
 	uniform_int_distribution<int> sideDist(0, 1);
 	uniform_real_distribution<float> randX(
 		20.0f, m_AllPlayAreaW - m_PieceW - padX * 2 - 20.0f);

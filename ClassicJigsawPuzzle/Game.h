@@ -27,6 +27,32 @@ std::string stringf(const char* format, Args... args)
 	return std::string(buf.data(), buf.data() + size - 1);
 }
 
+// CNonCopyableRng class contains non-copyable random generator
+class CNonCopyableRng 
+{
+private:
+	std::mt19937 gen;
+public:
+	using result_type = std::mt19937::result_type;
+
+	explicit CNonCopyableRng(result_type seed = std::random_device{}()) 
+		: gen(seed) {}
+
+	// Copying and assignment are prohibited:
+	CNonCopyableRng(const CNonCopyableRng&) = delete;
+	CNonCopyableRng& operator = (const CNonCopyableRng&) = delete;
+
+	// Moving can be allowed:
+	CNonCopyableRng(CNonCopyableRng&&) = default;
+	CNonCopyableRng& operator = (CNonCopyableRng&&) = default;
+
+	// UniformRandomBitGenerator interface (for 
+	//   std::uniform_int_distribution etc.):
+	result_type operator()() { return gen(); }
+	static constexpr result_type min() { return std::mt19937::min(); }
+	static constexpr result_type max() { return std::mt19937::max(); }
+};
+
 // CGame class contains the main program cycle and additional universal stuff 
 //   like a random generator. It is designed as a singlton.
 class CGame
@@ -45,7 +71,7 @@ public:
 	int Run();
 
 	// Gets random generator
-	std::mt19937& GetRandomGen() { return m_RandomGenerator; }
+	CNonCopyableRng& GetRandomGen() { return m_RandomGenerator; }
 
 	void ShowMessage(const std::string &title, const std::string &message, 
 		SDL_MessageBoxFlags flags = SDL_MESSAGEBOX_ERROR);
@@ -63,6 +89,5 @@ private:
 	SDL_Window *m_MainWindow;
 
 	// Random generation:
-	std::random_device m_RandomDevice;
-	std::mt19937 m_RandomGenerator;	
+	CNonCopyableRng m_RandomGenerator;
 };
