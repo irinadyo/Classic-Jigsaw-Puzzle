@@ -6,6 +6,10 @@
 
 #pragma once
 
+#include "AssemblePictureScreen.h"
+#include "BasicScreen.h"
+#include "SelectPictureScreen.h"
+
 #include <random>
 #include <SDL3/SDL.h>
 
@@ -70,6 +74,9 @@ public:
 	// The main program cycle
 	int Run();
 
+	void SwitchToSelectPictureScreen();
+	void SwitchToAssemblePictureScreen();
+
 	// Gets random generator
 	CNonCopyableRng& GetRandomGen() { return m_RandomGenerator; }
 
@@ -84,9 +91,21 @@ public:
 
 private:
 	CGame();
-	~CGame() = default;
+	~CGame();
 
 	SDL_Window *m_MainWindow;
+	SDL_Renderer* m_Renderer;
+
+	CSelectPictureScreen *m_SelectPictureScreen;
+	CAssemblePictureScreen *m_AssemblePictureScreen;
+	// A pointer to the current screen (it can be Select Picture Screen or 
+	//   Assemble Picture Screen)
+	CBasicScreen *m_CurrScreen;
+	// This flag is true when Select Picture Screen is shown
+	bool m_IsSelectionNotAssemblimg;
+
+	int m_PuzzleRows;
+	int m_PuzzleCols;
 
 	// Random generation:
 	CNonCopyableRng m_RandomGenerator;
