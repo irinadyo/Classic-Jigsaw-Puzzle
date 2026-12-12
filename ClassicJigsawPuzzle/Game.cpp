@@ -135,6 +135,17 @@ int CGame::Run()
 
 		// Rendering:
 		pCurrScreen->DrawScreen();
+
+		if (!isSelectionNotAssemblimg)
+		{
+			if (assemblePictureScreen.IsTimeForSelectPictureScreen())
+			{
+				assemblePictureScreen.OnSwitchingToSelectPictureScreen();
+				pCurrScreen = &selectPictureScreen;
+				selectPictureScreen.UndoSelection();
+				isSelectionNotAssemblimg = true;
+			}
+		}
 	}
 
 	// Resource cleanup:

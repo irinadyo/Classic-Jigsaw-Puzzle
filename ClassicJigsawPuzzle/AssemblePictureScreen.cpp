@@ -18,7 +18,8 @@ CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer,
 	:
 	CBasicScreen(renderer, allPlayAreaW, allPlayAreaH),
 	m_IsVictory(false),
-	m_DraggedGroup(-1)
+	m_DraggedGroup(-1),
+	m_IsTimeForSelectPictureScreen(false)
 {
 	if (createFallbackSurf)
 	{
@@ -65,6 +66,7 @@ void CAssemblePictureScreen::ClearAndResetAll()
 	m_IsVictory = false;
 	m_DraggedGroup = -1;
 	m_MagnetizedGroupIds.clear();
+	m_IsTimeForSelectPictureScreen = false;
 }
 
 CAssemblePictureScreen::~CAssemblePictureScreen()
@@ -356,7 +358,23 @@ void CAssemblePictureScreen::DrawScreen()
 	{
 		m_FireworkForVictory.StartFireworkForVictory();
 		m_IsVictory = true;
+		m_VictoryStartTime = SDL_GetTicks();
 	}
+
+	// Check if it's time to switch to Select Picture Screen after victory:
+	if (m_IsVictory)
+	{
+		if ((SDL_GetTicks() - m_VictoryStartTime) / 1000.f
+			>= c_VictoryDuration)
+		{
+			m_IsTimeForSelectPictureScreen = true;
+		}
+	}
+}
+
+bool CAssemblePictureScreen::IsTimeForSelectPictureScreen()
+{
+	return m_IsTimeForSelectPictureScreen;
 }
 
 void CAssemblePictureScreen::OnSwitchingToSelectPictureScreen()
