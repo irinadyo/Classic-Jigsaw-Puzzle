@@ -101,7 +101,8 @@ void CSelectPictureScreen::CalcPicsRects()
 	m_AllPicsRects.clear();
 
 	// Grid (tile) parameters:
-	const float tileSize = 180.0f;	// same for width and height
+	const float tileSize = (m_AllPlayAreaH < 700)? 
+		120.0f : 180.0f;	// same for width and height
 	const float padding = 16.0f;   // margin between tiles
 
 	// The number of columns:

@@ -27,24 +27,49 @@ CGame::CGame()
 		return;
 	}
 
-	const int WIN_W = 1280;
-	const int WIN_H = 800;
+	// The window's width and height will be recalculated according to the 
+	//   current display resolution:
+	int windowW = 700;
+	int windowH = 500;
+
+	// Getting the primary display width and height:
+	SDL_DisplayID display_id = SDL_GetPrimaryDisplay();
+	if (display_id != 0)
+	{
+		const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(display_id);
+		if (mode)
+		{
+			windowW = mode->w - mode->w / 5;
+			windowH = mode->h - mode->h / 5;
+		}
+		else
+		{
+			SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
+				"SDL_GetCurrentDisplayMode error: %s", SDL_GetError());
+		}
+	}
+	else
+	{
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
+			"SDL_GetPrimaryDisplay error: %s", SDL_GetError());
+	}
 
 	m_PuzzleRows = 4;
 	m_PuzzleCols = 4;
 
 	m_MainWindow = SDL_CreateWindow("Classic Jigsaw Puzzle", 
-		WIN_W, WIN_H, 0);
+		windowW, windowH, 0);
 	m_Renderer = SDL_CreateRenderer(m_MainWindow, nullptr);
 	SDL_SetRenderVSync(m_Renderer, 1);
 
-	m_SelectPictureScreen = new CSelectPictureScreen(m_Renderer, WIN_W, WIN_H);
+	m_SelectPictureScreen = new CSelectPictureScreen(m_Renderer, windowW, 
+		windowH);
 	m_SelectPictureScreen->CreatePics("img");
 
 	// Creating a screen for assembling picture with a fallback surface 
 	//   instead of an image. The image will be replaced later. 
-	m_AssemblePictureScreen = new CAssemblePictureScreen(m_Renderer, WIN_W, 
-		WIN_H);
+	m_AssemblePictureScreen = new CAssemblePictureScreen(m_Renderer, windowW, 
+		windowH);
 
 	m_CurrScreen = m_SelectPictureScreen;
 	m_IsSelectionNotAssemblimg = true;
