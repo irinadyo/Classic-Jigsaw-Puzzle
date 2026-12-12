@@ -23,7 +23,7 @@ CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer,
 {
 	if (createFallbackSurf)
 	{
-		m_WholePictureSurf = CreateFallbackSurface(640, 480);
+		m_WholePictureSurf = CreateFallbackSurface();
 	}
 	m_FireworkForVictory.SetRenderingParameters(renderer, allPlayAreaW, 
 		allPlayAreaH);
@@ -38,10 +38,21 @@ CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer,
 	{
 		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
 			"Error in %s: surf == nullptr.", __func__);
-		m_WholePictureSurf = CreateFallbackSurface(640, 480);
+		m_WholePictureSurf = CreateFallbackSurface();
+	}
+	else if (surf->w == allPlayAreaW / 2)
+	{
+		m_WholePictureSurf = surf;
 	}
 	else
-		m_WholePictureSurf = surf;
+	{
+		const int newWidth = allPlayAreaW / 2;
+		SDL_Surface* resized = SDL_ScaleSurface(surf, newWidth, 
+			surf->h * newWidth / surf->w, SDL_SCALEMODE_LINEAR);
+		m_WholePictureSurf = SDL_ConvertSurface(resized, 
+			SDL_PIXELFORMAT_RGBA32);
+		SDL_DestroySurface(resized);
+	}
 }
 
 CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer, 
@@ -86,7 +97,7 @@ void CAssemblePictureScreen::LoadPictureFromFile(string &imgFilePath)
 	{
 		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
 			"Error in %s: imgFilePath is empty!", __func__);
-		m_WholePictureSurf = CreateFallbackSurface(640, 480);
+		m_WholePictureSurf = CreateFallbackSurface();
 		return;
 	}
 	// Loading an image and converting it to a single RGBA32 format:
@@ -95,10 +106,15 @@ void CAssemblePictureScreen::LoadPictureFromFile(string &imgFilePath)
 	{
 		CGame::GetInstance().ShowMessageAndLog("Error", 
 			stringf("Image loading failed for %s!", imgFilePath.c_str()));
-		loaded = CreateFallbackSurface(640, 480);
+		loaded = CreateFallbackSurface();
 	}
-	m_WholePictureSurf = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_RGBA32);
+	const int newWidth = m_AllPlayAreaW / 2;
+	SDL_Surface* resized = SDL_ScaleSurface(loaded, newWidth, 
+		loaded->h * newWidth / loaded->w, SDL_SCALEMODE_LINEAR);
+	m_WholePictureSurf = SDL_ConvertSurface(resized, SDL_PIXELFORMAT_RGBA32);
+
 	SDL_DestroySurface(loaded);
+	SDL_DestroySurface(resized);
 }
 
 void CAssemblePictureScreen::CreatePieces(int rows, int cols)
@@ -507,6 +523,11 @@ bool CAssemblePictureScreen::IsPointInPolygon(
 		}
 	}
 	return inside;
+}
+
+SDL_Surface* CAssemblePictureScreen::CreateFallbackSurface()
+{
+	return CreateFallbackSurface(m_AllPlayAreaW / 2, m_AllPlayAreaH / 2);
 }
 
 SDL_Surface* CAssemblePictureScreen::CreateFallbackSurface(int w, int h)

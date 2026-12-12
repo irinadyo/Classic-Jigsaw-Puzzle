@@ -77,6 +77,7 @@ private:
 	bool IsPointInPolygon(float px, float py, const std::vector<PointF>& poly);
 
 	// Generates a backup image if the selected picture loading goes wrong
+	SDL_Surface* CreateFallbackSurface();	// with default width and height
 	SDL_Surface* CreateFallbackSurface(int w, int h);
 
 	struct Piece
