@@ -40,15 +40,9 @@ CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer,
 			"Error in %s: surf == nullptr.", __func__);
 		m_WholePictureSurf = CreateFallbackSurface();
 	}
-	else if (surf->w == allPlayAreaW / 2)
-	{
-		m_WholePictureSurf = surf;
-	}
 	else
 	{
-		const int newWidth = allPlayAreaW / 2;
-		SDL_Surface* resized = SDL_ScaleSurface(surf, newWidth, 
-			surf->h * newWidth / surf->w, SDL_SCALEMODE_LINEAR);
+		SDL_Surface* resized = ResizeSurfaceToFitScreen(surf);
 		m_WholePictureSurf = SDL_ConvertSurface(resized, 
 			SDL_PIXELFORMAT_RGBA32);
 		SDL_DestroySurface(resized);
@@ -108,9 +102,7 @@ void CAssemblePictureScreen::LoadPictureFromFile(string &imgFilePath)
 			stringf("Image loading failed for %s!", imgFilePath.c_str()));
 		loaded = CreateFallbackSurface();
 	}
-	const int newWidth = m_AllPlayAreaW / 2;
-	SDL_Surface* resized = SDL_ScaleSurface(loaded, newWidth, 
-		loaded->h * newWidth / loaded->w, SDL_SCALEMODE_LINEAR);
+	SDL_Surface* resized = ResizeSurfaceToFitScreen(loaded);
 	m_WholePictureSurf = SDL_ConvertSurface(resized, SDL_PIXELFORMAT_RGBA32);
 
 	SDL_DestroySurface(loaded);
@@ -548,4 +540,19 @@ SDL_Surface* CAssemblePictureScreen::CreateFallbackSurface(int w, int h)
 		}
 	}
 	return surf;
+}
+
+SDL_Surface* CAssemblePictureScreen::ResizeSurfaceToFitScreen(
+	SDL_Surface* origin)
+{
+	if (origin->w == m_AllPlayAreaW / 2 && origin->h <= m_AllPlayAreaH - 20)
+		return SDL_DuplicateSurface(origin);	// no need to resize
+
+	const int newWidth = m_AllPlayAreaW / 2;
+	const int propHeight = origin->h * newWidth / origin->w;
+	const int newHeight = (propHeight > m_AllPlayAreaH - 20)? 
+		m_AllPlayAreaH - 20 : propHeight;
+	SDL_Surface* resized = SDL_ScaleSurface(origin, newWidth, 
+		newHeight, SDL_SCALEMODE_LINEAR);
+	return resized;
 }

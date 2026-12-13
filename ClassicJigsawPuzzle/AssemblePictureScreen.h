@@ -80,6 +80,11 @@ private:
 	SDL_Surface* CreateFallbackSurface();	// with default width and height
 	SDL_Surface* CreateFallbackSurface(int w, int h);
 
+	// Resizes the surface so its width becomes half the window's width. If 
+	//   the surface's height is larger than the window's height, it diminishes 
+	//   to fit the window's height.
+	SDL_Surface* ResizeSurfaceToFitScreen(SDL_Surface* origin);
+
 	struct Piece
 	{
 		int row, column;
