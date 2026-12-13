@@ -42,6 +42,9 @@ public:
 	//   the picture.
 	void SetPicture(std::string &imgFilePath);
 
+	void ShowWholePicture(bool show);
+	bool IsWholePictureShown();
+
 	// Creates puzzles from the whole picture
 	void CreatePieces(int rows, int cols);
 
@@ -99,11 +102,14 @@ private:
 	};
 
 	SDL_Surface* m_WholePictureSurf;
+	SDL_Texture* m_WholePictureTexture;
 	float m_WholePictureW, m_WholePictureH;
 	std::vector<Piece> m_Pieces;
 	float m_PieceW, m_PieceH;
 	// The origin of the board where puzzles are magnetized to form a picture
 	PointF m_BoardOrigin;
+
+	bool m_ShowWholePicture;
 
 	std::set<int> m_MagnetizedGroupIds;
 	int m_DraggedGroup;
