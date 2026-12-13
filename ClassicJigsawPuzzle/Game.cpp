@@ -172,6 +172,11 @@ int CGame::Run()
 				{
 					SwitchToSelectPictureScreen();
 				}
+				else if (event.key.key == SDLK_I && !m_IsSelectionNotAssemblimg)
+				{
+					m_AssemblePictureScreen->ShowWholePicture(
+						!m_AssemblePictureScreen->IsWholePictureShown());
+				}
 			}
 		}
 

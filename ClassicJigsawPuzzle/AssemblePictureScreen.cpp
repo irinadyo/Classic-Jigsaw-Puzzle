@@ -19,11 +19,14 @@ CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer,
 	CBasicScreen(renderer, allPlayAreaW, allPlayAreaH),
 	m_IsVictory(false),
 	m_DraggedGroup(-1),
-	m_IsTimeForSelectPictureScreen(false)
+	m_IsTimeForSelectPictureScreen(false),
+	m_ShowWholePicture(false)
 {
 	if (createFallbackSurf)
 	{
 		m_WholePictureSurf = CreateFallbackSurface();
+		m_WholePictureTexture = SDL_CreateTextureFromSurface(m_Renderer, 
+			m_WholePictureSurf);
 	}
 	m_FireworkForVictory.SetRenderingParameters(renderer, allPlayAreaW, 
 		allPlayAreaH);
@@ -39,12 +42,16 @@ CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer,
 		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
 			"Error in %s: surf == nullptr.", __func__);
 		m_WholePictureSurf = CreateFallbackSurface();
+		m_WholePictureTexture = SDL_CreateTextureFromSurface(m_Renderer, 
+			m_WholePictureSurf);
 	}
 	else
 	{
 		SDL_Surface* resized = ResizeSurfaceToFitScreen(surf);
 		m_WholePictureSurf = SDL_ConvertSurface(resized, 
 			SDL_PIXELFORMAT_RGBA32);
+		m_WholePictureTexture = SDL_CreateTextureFromSurface(m_Renderer, 
+			m_WholePictureSurf);
 		SDL_DestroySurface(resized);
 	}
 }
@@ -67,6 +74,9 @@ void CAssemblePictureScreen::ClearAndResetAll()
 	m_Pieces.clear();
 	SDL_DestroySurface(m_WholePictureSurf);
 	m_WholePictureSurf = nullptr;
+	SDL_DestroyTexture(m_WholePictureTexture);
+
+	m_ShowWholePicture = false;
 
 	m_IsVictory = false;
 	m_DraggedGroup = -1;
@@ -77,6 +87,16 @@ void CAssemblePictureScreen::ClearAndResetAll()
 CAssemblePictureScreen::~CAssemblePictureScreen()
 {
 	ClearAndResetAll();
+}
+
+void CAssemblePictureScreen::ShowWholePicture(bool show)
+{
+	m_ShowWholePicture = show;
+}
+
+bool CAssemblePictureScreen::IsWholePictureShown()
+{
+	return m_ShowWholePicture;
 }
 
 void CAssemblePictureScreen::SetPicture(std::string &imgFilePath)
@@ -92,6 +112,8 @@ void CAssemblePictureScreen::LoadPictureFromFile(string &imgFilePath)
 		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
 			"Error in %s: imgFilePath is empty!", __func__);
 		m_WholePictureSurf = CreateFallbackSurface();
+		m_WholePictureTexture = SDL_CreateTextureFromSurface(m_Renderer, 
+			m_WholePictureSurf);
 		return;
 	}
 	// Loading an image and converting it to a single RGBA32 format:
@@ -104,6 +126,8 @@ void CAssemblePictureScreen::LoadPictureFromFile(string &imgFilePath)
 	}
 	SDL_Surface* resized = ResizeSurfaceToFitScreen(loaded);
 	m_WholePictureSurf = SDL_ConvertSurface(resized, SDL_PIXELFORMAT_RGBA32);
+	m_WholePictureTexture = SDL_CreateTextureFromSurface(m_Renderer, 
+		m_WholePictureSurf);
 
 	SDL_DestroySurface(loaded);
 	SDL_DestroySurface(resized);
@@ -342,6 +366,13 @@ void CAssemblePictureScreen::DrawScreen()
 	SDL_RenderFillRect(m_Renderer, &boardRect);
 	SDL_SetRenderDrawColor(m_Renderer, 110, 115, 141, 255);
 	SDL_RenderRect(m_Renderer, &boardRect);
+
+	// Drawing the whole picture if the flag is on:
+	if (m_ShowWholePicture)
+	{
+		SDL_RenderTexture(m_Renderer, m_WholePictureTexture, nullptr, 
+			&boardRect);
+	}
 
 	// Drawing all the puzzles and checking if the picture is complited:
 	int countOfMagnetizedPuzzles = 0;
