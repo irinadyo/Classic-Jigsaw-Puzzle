@@ -69,7 +69,16 @@ CGame::CGame()
 		windowW, windowH, 0);
 	m_Renderer = SDL_CreateRenderer(m_MainWindow, nullptr);
 	SDL_SetRenderVSync(m_Renderer, 1);
+}
 
+void CGame::InitScreens()
+{
+	int windowW, windowH;
+	if (!SDL_GetWindowSize(m_MainWindow, &windowW, &windowH))
+	{
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
+			"SDL_GetWindowSize failed: %s", SDL_GetError());
+	}
 	m_SelectPictureScreen = new CSelectPictureScreen(m_Renderer, windowW, 
 		windowH);
 	m_SelectPictureScreen->CreatePics("img");
@@ -127,14 +136,16 @@ int CGame::Run()
 		return 1;
 	}
 
-	if (m_MainWindow == nullptr || m_Renderer == nullptr 
-		|| m_SelectPictureScreen == nullptr 
-		|| m_AssemblePictureScreen == nullptr)
+	if (m_MainWindow == nullptr || m_Renderer == nullptr) 
 	{
 		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
-			"Some pointer is null! SDL last error: %s", SDL_GetError());
+			"The window or renderer is null! SDL last error: %s", 
+			SDL_GetError());
 		return 1;
 	}
+
+	// Initializing the game's screens:
+	InitScreens();
 
 	bool running = true;
 	SDL_Event event;

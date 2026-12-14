@@ -96,6 +96,8 @@ private:
 	CGame();
 	~CGame();
 
+	void InitScreens();
+
 	SDL_Window *m_MainWindow;
 	SDL_Renderer* m_Renderer;
 
