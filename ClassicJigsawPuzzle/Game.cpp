@@ -19,12 +19,20 @@ CGame::CGame()
 	m_Renderer(nullptr),
 	m_SelectPictureScreen(nullptr),
 	m_AssemblePictureScreen(nullptr),
-	m_CurrScreen(nullptr)
+	m_CurrScreen(nullptr),
+	m_Font(nullptr)
 {
 	if (!SDL_Init(SDL_INIT_VIDEO))
 	{
 		ShowMessageAndLog("SDL_Init Error", SDL_GetError());
 		return;
+	}
+	TTF_Init();
+
+	m_Font = TTF_OpenFont("res/ArialNova-Bold.ttf", 20.0f);
+	if (!m_Font)
+	{
+		SDL_Log("TTF_OpenFont error: %s", SDL_GetError());
 	}
 
 	// The window's width and height will be recalculated according to the 
@@ -83,6 +91,9 @@ CGame::~CGame()
 		delete m_AssemblePictureScreen;
 
 	// Resource cleanup:
+	if (m_Font != nullptr)
+		TTF_CloseFont(m_Font);
+	TTF_Quit();
 	SDL_DestroyRenderer(m_Renderer);
 	SDL_DestroyWindow(m_MainWindow);
 	SDL_Quit();

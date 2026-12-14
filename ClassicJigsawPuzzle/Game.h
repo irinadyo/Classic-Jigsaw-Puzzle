@@ -12,6 +12,7 @@
 
 #include <random>
 #include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 // Universal string formatting 
 template <typename... Args>
@@ -77,6 +78,8 @@ public:
 	void SwitchToSelectPictureScreen();
 	void SwitchToAssemblePictureScreen();
 
+	TTF_Font* GetFont() { return m_Font; }
+
 	// Gets random generator
 	CNonCopyableRng& GetRandomGen() { return m_RandomGenerator; }
 
@@ -103,6 +106,8 @@ private:
 	CBasicScreen *m_CurrScreen;
 	// This flag is true when Select Picture Screen is shown
 	bool m_IsSelectionNotAssemblimg;
+
+	TTF_Font* m_Font;
 
 	int m_PuzzleRows;
 	int m_PuzzleCols;
