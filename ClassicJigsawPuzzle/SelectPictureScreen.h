@@ -25,6 +25,8 @@ public:
 	void OnMouseMove(float x, float y) override {}
 	void OnMouseLBtnUp() override {}
 
+	void HandleEventForButtons(const SDL_Event& event) override {}
+
 	std::string GetFilePathOfPicSelected();
 	void UndoSelection() { m_IndexOfSelectedPic = -1; }
 

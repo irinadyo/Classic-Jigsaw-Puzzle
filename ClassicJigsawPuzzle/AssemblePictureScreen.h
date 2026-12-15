@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "BasicScreen.h"
+#include "Button.h"
 #include "Firework.h"
 
 // Universal float point
@@ -55,6 +56,8 @@ public:
 	//   gluing with adjacent neighbors
 	void OnMouseLBtnUp() override;
 
+	void HandleEventForButtons(const SDL_Event& event) override;
+
 	void DrawScreen() override;
 
 	// Returns true if the specified time has passed after the victory, so the 
@@ -64,6 +67,9 @@ public:
 	void OnSwitchingToSelectPictureScreen();
 
 private:
+	// A helper for the basic constructor
+	void InitButtons();
+
 	// Clears SDL surfaces and textures, resets initial parameters of the game
 	void ClearAndResetAll();
 
@@ -122,4 +128,6 @@ private:
 	//   switch to Select Picture Screen.
 	const float c_VictoryDuration = 4;	// in seconds
 	bool m_IsTimeForSelectPictureScreen;
+
+	std::vector<CButton> m_ButtonsForAssembling;
 };
