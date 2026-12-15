@@ -202,6 +202,10 @@ void CSelectPictureScreen::DrawScreen()
 			SDL_SetTextureColorMod(m_AllPicsTextures[i], 150, 180, 255);
 
 		SDL_RenderTexture(m_Renderer, m_AllPicsTextures[i], nullptr, &dstRect);
+
+		// Setting back the original colors of the picture:
+		if (m_IndexOfSelectedPic == i)
+			SDL_SetTextureColorMod(m_AllPicsTextures[i], 255, 255, 255);
 	}
 
 	SDL_RenderPresent(m_Renderer);
