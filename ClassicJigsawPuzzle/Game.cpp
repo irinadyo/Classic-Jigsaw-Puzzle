@@ -108,12 +108,23 @@ CGame::~CGame()
 	SDL_Quit();
 }
 
-void CGame::SwitchToSelectPictureScreen()
+void CGame::SwitchToSelectPictureScreen(bool askUserConfirm)
 {
-	m_AssemblePictureScreen->OnSwitchingToSelectPictureScreen();
-	m_CurrScreen = m_SelectPictureScreen;
-	m_SelectPictureScreen->UndoSelection();
-	m_IsSelectionNotAssemblimg = true;
+	bool doSwitch = true;
+	if (askUserConfirm)
+	{
+		const string title = "Warning";
+		const string question = 
+			"Are you sure you want to stop working on the puzzle?";
+		doSwitch = ShowYesNoDialog(title, question);
+	}
+	if (doSwitch)
+	{
+		m_AssemblePictureScreen->OnSwitchingToSelectPictureScreen();
+		m_CurrScreen = m_SelectPictureScreen;
+		m_SelectPictureScreen->UndoSelection();
+		m_IsSelectionNotAssemblimg = true;
+	}
 }
 
 void CGame::SwitchToAssemblePictureScreen()
@@ -198,7 +209,7 @@ int CGame::Run()
 				// Now the N key turns on the picture selection screen:
 				if (event.key.key == SDLK_N && !m_IsSelectionNotAssemblimg)
 				{
-					SwitchToSelectPictureScreen();
+					SwitchToSelectPictureScreen(false);
 				}
 				else if (event.key.key == SDLK_I && !m_IsSelectionNotAssemblimg)
 				{
@@ -215,7 +226,7 @@ int CGame::Run()
 		{
 			if (m_AssemblePictureScreen->IsTimeForSelectPictureScreen())
 			{
-				SwitchToSelectPictureScreen();
+				SwitchToSelectPictureScreen(false);
 			}
 		}
 	}

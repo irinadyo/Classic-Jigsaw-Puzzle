@@ -75,7 +75,7 @@ public:
 	// The main program cycle
 	int Run();
 
-	void SwitchToSelectPictureScreen();
+	void SwitchToSelectPictureScreen(bool askUserConfirm);
 	void SwitchToAssemblePictureScreen();
 
 	TTF_Font* GetFont() { return m_Font; }

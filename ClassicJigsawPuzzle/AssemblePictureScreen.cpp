@@ -45,7 +45,7 @@ void CAssemblePictureScreen::InitButtons()
 	SDL_FRect switchRect{ startX, startY, buttonW, buttonH };
 	m_ButtonsForAssembling.push_back({ m_Renderer, switchRect, mainFont, 
 		nullptr, [&]() 
-			{ CGame::GetInstance().SwitchToSelectPictureScreen(); }, 
+			{ CGame::GetInstance().SwitchToSelectPictureScreen(!m_IsVictory); }, 
 		"res/grid.png" });
 
 	startX += buttonW + 20;
