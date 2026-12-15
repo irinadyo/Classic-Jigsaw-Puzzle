@@ -18,6 +18,8 @@ public:
 	virtual void OnMouseMove(float x, float y) = 0;
 	virtual void OnMouseLBtnUp() = 0;
 
+	virtual void HandleEventForButtons(const SDL_Event& event) = 0;
+
 	virtual void DrawScreen() = 0;
 
 protected:

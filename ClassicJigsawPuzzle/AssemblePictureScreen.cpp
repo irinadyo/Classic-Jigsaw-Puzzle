@@ -30,6 +30,29 @@ CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer,
 	}
 	m_FireworkForVictory.SetRenderingParameters(renderer, allPlayAreaW, 
 		allPlayAreaH);
+
+	InitButtons();	
+}
+
+void CAssemblePictureScreen::InitButtons()
+{
+	TTF_Font *mainFont = CGame::GetInstance().GetFont();
+	float startX = 20;
+	const float startY = 20;
+	const float buttonW = 70;
+	const float buttonH = 40;
+
+	SDL_FRect switchRect{ startX, startY, buttonW, buttonH };
+	m_ButtonsForAssembling.push_back({ m_Renderer, switchRect, mainFont, 
+		nullptr, [&]() 
+			{ CGame::GetInstance().SwitchToSelectPictureScreen(); }, 
+		"res/grid.png" });
+
+	startX += buttonW + 20;
+	SDL_FRect showRect{ startX, startY, buttonW, buttonH };
+	m_ButtonsForAssembling.push_back({ m_Renderer, showRect, mainFont, 
+		nullptr, [&]() { m_ShowWholePicture = !m_ShowWholePicture; }, 
+		"res/eye.png" });
 }
 
 CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer, 
@@ -353,6 +376,12 @@ void CAssemblePictureScreen::OnMouseLBtnUp()
 	m_DraggedGroup = -1;
 }
 
+void CAssemblePictureScreen::HandleEventForButtons(const SDL_Event& event)
+{
+	for (auto& button : m_ButtonsForAssembling)
+		button.HandleEvent(event);
+}
+
 void CAssemblePictureScreen::DrawScreen()
 {
 	SDL_SetRenderDrawColor(m_Renderer, c_BackgroundColor.r, 
@@ -390,6 +419,10 @@ void CAssemblePictureScreen::DrawScreen()
 
 	if (m_IsVictory && m_FireworkForVictory.IsFireworkActive())
 		m_FireworkForVictory.CalcAndDrawFirework();
+
+	// Buttons are drawn after all other elements:
+	for (const auto& button : m_ButtonsForAssembling)
+		button.DrawButton();
 
 	SDL_RenderPresent(m_Renderer);
 

@@ -158,7 +158,13 @@ int CGame::Run()
 			{
 				running = false;
 			}
-			else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN 
+			else
+			{
+				// Handle button event if necessary
+				m_CurrScreen->HandleEventForButtons(event);
+			}
+
+			if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN 
 				&& event.button.button == SDL_BUTTON_LEFT)
 			{
 				m_CurrScreen->OnMouseLBtnDown(
