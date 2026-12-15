@@ -246,3 +246,35 @@ void CGame::ShowMessageAndLog(const std::string &title,
 		SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, message.c_str());
 	}
 }
+
+bool CGame::ShowYesNoDialog(const string &title, const string &message)
+{
+	const SDL_MessageBoxButtonData buttons[] = {
+		// Flags, button ID (returned in buttonid), button text:
+		{ SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "Yes" },
+		{ SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "No" }
+	};
+
+	const SDL_MessageBoxData messageboxdata = {
+		SDL_MESSAGEBOX_WARNING,
+		m_MainWindow,
+		title.c_str(),
+		message.c_str(),
+		SDL_arraysize(buttons),
+		buttons,
+		nullptr // color scheme (nullptr = system default)
+	};
+
+	int buttonid = -1;
+
+	// Displaying a modal dialog:
+	if (!SDL_ShowMessageBox(&messageboxdata, &buttonid))
+	{
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, 
+			"ShowMessageBox error: %s", SDL_GetError());
+		return false;
+	}
+
+	// Return true if the user pressed "Yes" (ID == 1)
+	return (buttonid == 1);
+}

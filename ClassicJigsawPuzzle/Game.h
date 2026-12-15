@@ -92,6 +92,10 @@ public:
 		const std::string &message, 
 		SDL_MessageBoxFlags flags = SDL_MESSAGEBOX_ERROR);
 
+	// Returns true if the user clicked "Yes"
+	bool ShowYesNoDialog(const std::string &title, 
+		const std::string &message);
+
 private:
 	CGame();
 	~CGame();
