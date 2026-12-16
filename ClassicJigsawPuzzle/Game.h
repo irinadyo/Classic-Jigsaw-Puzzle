@@ -115,9 +115,6 @@ private:
 
 	TTF_Font* m_Font;
 
-	int m_PuzzleRows;
-	int m_PuzzleCols;
-
 	// Random generation:
 	CNonCopyableRng m_RandomGenerator;
 };

@@ -62,9 +62,6 @@ CGame::CGame()
 			"SDL_GetPrimaryDisplay error: %s", SDL_GetError());
 	}
 
-	m_PuzzleRows = 4;
-	m_PuzzleCols = 4;
-
 	m_MainWindow = SDL_CreateWindow("Classic Jigsaw Puzzle", 
 		windowW, windowH, 0);
 	m_Renderer = SDL_CreateRenderer(m_MainWindow, nullptr);
@@ -131,8 +128,6 @@ void CGame::SwitchToAssemblePictureScreen()
 {
 	m_AssemblePictureScreen->SetPicture(
 		m_SelectPictureScreen->GetFilePathOfPicSelected());
-	m_AssemblePictureScreen->CreatePieces(
-		m_PuzzleRows, m_PuzzleCols);
 	m_CurrScreen = m_AssemblePictureScreen;
 	m_IsSelectionNotAssemblimg = false;
 }

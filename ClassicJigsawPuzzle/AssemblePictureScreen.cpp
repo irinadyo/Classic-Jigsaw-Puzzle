@@ -13,10 +13,84 @@
 
 using namespace std;
 
+// Renders a beautiful golden frame
+void RenderGoldFrame(SDL_Renderer* renderer, const SDL_FRect& rect, 
+	float thickness = 4.0f)
+{
+	// Enabling the blending mode for a translucent glow
+	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+
+	// A soft, golden outer glow:
+	for (int i = 1; i <= 4; ++i)
+	{
+		float offset = static_cast<float>(i) * 1.5f;
+		SDL_FRect glowRect = {
+			rect.x - offset,
+			rect.y - offset,
+			rect.w + offset * 2.0f,
+			rect.h + offset * 2.0f
+		};
+		// Transparency decreases with distance from the edge:
+		Uint8 alpha = static_cast<Uint8>(70 / i);
+		SDL_SetRenderDrawColor(renderer, 255, 200, 40, alpha);
+		SDL_RenderRect(renderer, &glowRect);
+	}
+
+	// Outer dark outline (creates contrast and sets the frame apart from the 
+	//   background):
+	SDL_FRect outerDark = { rect.x - 1.0f, rect.y - 1.0f, rect.w + 2.0f, 
+		rect.h + 2.0f };
+	SDL_SetRenderDrawColor(renderer, 110, 75, 10, 255);	// dark bronze
+	SDL_RenderRect(renderer, &outerDark);
+
+	// Main body of the frame with a volumetric gradient (increasing in 
+	//   thickness from the edges toward the center):
+	int steps = static_cast<int>(thickness);
+	for (int i = 0; i < steps; ++i)
+	{
+		float inset = static_cast<float>(i);
+		SDL_FRect layer = {
+			rect.x + inset,
+			rect.y + inset,
+			rect.w - inset * 2.0f,
+			rect.h - inset * 2.0f
+		};
+
+		// Choosing a shade of gold for each layer:
+		if (i == 0)
+		{
+			// Light gold
+			SDL_SetRenderDrawColor(renderer, 255, 235, 130, 255);
+		}
+		else if (i == steps - 1)
+		{
+			// Inner shadow (rich dark gold)
+			SDL_SetRenderDrawColor(renderer, 180, 130, 20, 255);
+		}
+		else
+		{
+			// The main metallic gold color
+			SDL_SetRenderDrawColor(renderer, 240, 185, 45, 255);
+		}
+		SDL_RenderRect(renderer, &layer);
+	}
+
+	// Bright inner highlight (beveled edge effect):
+	SDL_FRect innerHighlight = {
+		rect.x + thickness,
+		rect.y + thickness,
+		rect.w - thickness * 2.0f,
+		rect.h - thickness * 2.0f
+	};
+	SDL_SetRenderDrawColor(renderer, 255, 250, 200, 220);
+	SDL_RenderRect(renderer, &innerHighlight);
+}
+
 CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer, 
 	int allPlayAreaW, int allPlayAreaH, bool createFallbackSurf)
 	:
 	CBasicScreen(renderer, allPlayAreaW, allPlayAreaH),
+	m_IsStartScreen(true),
 	m_IsVictory(false),
 	m_DraggedGroup(-1),
 	m_IsTimeForSelectPictureScreen(false),
@@ -37,22 +111,67 @@ CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer,
 void CAssemblePictureScreen::InitButtons()
 {
 	TTF_Font *mainFont = CGame::GetInstance().GetFont();
-	float startX = 20;
-	const float startY = 20;
-	const float buttonW = 70;
-	const float buttonH = 40;
 
-	SDL_FRect switchRect{ startX, startY, buttonW, buttonH };
-	m_ButtonsForAssembling.push_back({ m_Renderer, switchRect, mainFont, 
-		nullptr, [&]() 
-			{ CGame::GetInstance().SwitchToSelectPictureScreen(!m_IsVictory); }, 
-		"res/grid.png" });
+	// Buttons for assembling:
+	{
+		float startX = 20;
+		const float startY = 20;
+		const float buttonW = 70;
+		const float buttonH = 40;
 
-	startX += buttonW + 20;
-	SDL_FRect showRect{ startX, startY, buttonW, buttonH };
-	m_ButtonsForAssembling.push_back({ m_Renderer, showRect, mainFont, 
-		nullptr, [&]() { m_ShowWholePicture = !m_ShowWholePicture; }, 
-		"res/eye.png" });
+		SDL_FRect switchRect{ startX, startY, buttonW, buttonH };
+		m_ButtonsForAssembling.push_back({ m_Renderer, switchRect, mainFont, 
+			nullptr, [&]()
+				{ CGame::GetInstance().SwitchToSelectPictureScreen(!m_IsVictory); },
+			"res/grid.png" });
+
+		startX += buttonW + 20;
+		SDL_FRect showRect{ startX, startY, buttonW, buttonH };
+		m_ButtonsForAssembling.push_back({ m_Renderer, showRect, mainFont,
+			nullptr, [&]() { m_ShowWholePicture = !m_ShowWholePicture; },
+			"res/eye.png" });
+	}
+
+	// Buttons for Start Screen:
+	{
+		const float frameMargin = 25;
+		const float buttonW = 150;
+		const float buttonH = 50;
+		const float startX = (m_AllPlayAreaW / 4.f - buttonW) / 2.f;
+		float startY = m_AllPlayAreaH / 2.f - (4 * buttonH + 80 
+			+ frameMargin * 2) / 2.f;
+
+		m_FrameForStartScreen.x = startX - frameMargin;
+		m_FrameForStartScreen.y = startY - frameMargin;
+		m_FrameForStartScreen.w = buttonW + frameMargin * 2;
+		m_FrameForStartScreen.h = buttonH * 4 + 80 + frameMargin * 2;
+
+		SDL_FRect rectLevel1{ startX, startY, buttonW, buttonH };
+		CButton *level1 = new CRadioButton<int>(m_Renderer, rectLevel1, 
+			mainFont, "4 x 4", &m_DifficultyLevel, 0, [&]() 
+			{ CreatePieces(); });
+		m_ButtonsForStart.push_back(level1);
+
+		startY += buttonH + 20;
+		SDL_FRect rectLevel2{ startX, startY, buttonW, buttonH };
+		CButton *level2 = new CRadioButton<int>(m_Renderer, rectLevel2, 
+			mainFont, "8 x 8", &m_DifficultyLevel, 1, [&]() 
+			{ CreatePieces(); });
+		m_ButtonsForStart.push_back(level2);
+
+		startY += buttonH + 20;
+		SDL_FRect rectLevel3{ startX, startY, buttonW, buttonH };
+		CButton *level3 = new CRadioButton<int>(m_Renderer, rectLevel3, 
+			mainFont, "12 x 12", &m_DifficultyLevel, 2, [&]() 
+			{ CreatePieces(); });
+		m_ButtonsForStart.push_back(level3);
+
+		startY += buttonH + 40;
+		SDL_FRect startGameRect{ startX, startY, buttonW, buttonH };
+		CButton *startGame = new CButton(m_Renderer, startGameRect, mainFont, 
+			"Play", [&]() { StartDoingPuzzle(); });
+		m_ButtonsForStart.push_back(startGame);
+	}
 }
 
 CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer, 
@@ -99,8 +218,8 @@ void CAssemblePictureScreen::ClearAndResetAll()
 	m_WholePictureSurf = nullptr;
 	SDL_DestroyTexture(m_WholePictureTexture);
 
+	m_IsStartScreen = true;
 	m_ShowWholePicture = false;
-
 	m_IsVictory = false;
 	m_DraggedGroup = -1;
 	m_MagnetizedGroupIds.clear();
@@ -110,6 +229,9 @@ void CAssemblePictureScreen::ClearAndResetAll()
 CAssemblePictureScreen::~CAssemblePictureScreen()
 {
 	ClearAndResetAll();
+
+	for (size_t i = 0; i < m_ButtonsForStart.size(); i++)
+		delete m_ButtonsForStart[i];
 }
 
 void CAssemblePictureScreen::ShowWholePicture(bool show)
@@ -122,10 +244,13 @@ bool CAssemblePictureScreen::IsWholePictureShown()
 	return m_ShowWholePicture;
 }
 
-void CAssemblePictureScreen::SetPicture(std::string &imgFilePath)
+void CAssemblePictureScreen::SetPicture(std::string &imgFilePath, 
+	bool createPieces)
 {
 	ClearAndResetAll();
 	LoadPictureFromFile(imgFilePath);
+	if (createPieces)
+		CreatePieces();
 }
 
 void CAssemblePictureScreen::LoadPictureFromFile(string &imgFilePath)
@@ -156,8 +281,27 @@ void CAssemblePictureScreen::LoadPictureFromFile(string &imgFilePath)
 	SDL_DestroySurface(resized);
 }
 
-void CAssemblePictureScreen::CreatePieces(int rows, int cols)
+void CAssemblePictureScreen::CreatePieces()
 {
+	if (!m_IsStartScreen)
+		return;
+
+	int rows, cols;
+	switch (m_DifficultyLevel)
+	{
+	case 0:
+		rows = cols = 4;
+		break;
+	case 1:
+		rows = cols = 8;
+		break;
+	case 2:
+		rows = cols = 12;
+		break;
+	default:
+		rows = cols = 8;
+	}
+
 	m_WholePictureW = static_cast<float>(m_WholePictureSurf->w);
 	m_WholePictureH = static_cast<float>(m_WholePictureSurf->h);
 	m_PieceW = m_WholePictureW / cols;
@@ -170,10 +314,6 @@ void CAssemblePictureScreen::CreatePieces(int rows, int cols)
 
 	CNonCopyableRng& randomGen = CGame::GetInstance().GetRandomGen();
 	uniform_int_distribution<int> sideDist(0, 1);
-	uniform_real_distribution<float> randX(
-		20.0f, m_AllPlayAreaW - m_PieceW - padX * 2 - 20.0f);
-	uniform_real_distribution<float> randY(
-		20.0f, m_AllPlayAreaH - m_PieceH - padY * 2 - 20.0f);
 
 	m_Pieces.resize(rows * cols);
 	const SDL_PixelFormatDetails* fmt = SDL_GetPixelFormatDetails(
@@ -201,7 +341,7 @@ void CAssemblePictureScreen::CreatePieces(int rows, int cols)
 
 			p.correctPos = { m_BoardOrigin.x + column * m_PieceW - padX, 
 				m_BoardOrigin.y + row * m_PieceH - padY };
-			p.pos = { randX(randomGen), randY(randomGen) };
+			p.pos = p.correctPos;	// pieces stay in their places 
 
 			p.w = static_cast<int>(m_PieceW + padX * 2);
 			p.h = static_cast<int>(m_PieceH + padY * 2);
@@ -250,8 +390,34 @@ void CAssemblePictureScreen::CreatePieces(int rows, int cols)
 	}
 }
 
+void CAssemblePictureScreen::ScatterPieces()
+{
+	const float padX = m_PieceW * 0.3f;
+	const float padY = m_PieceH * 0.3f;
+
+	CNonCopyableRng& randomGen = CGame::GetInstance().GetRandomGen();
+	uniform_real_distribution<float> randX(
+		20.0f, m_AllPlayAreaW - m_PieceW - padX * 2 - 20.0f);
+	uniform_real_distribution<float> randY(
+		20.0f, m_AllPlayAreaH - m_PieceH - padY * 2 - 20.0f);
+
+	for (size_t i = 0; i < m_Pieces.size(); i++)
+	{
+		m_Pieces[i].pos = { randX(randomGen), randY(randomGen) };
+	}
+}
+
+void CAssemblePictureScreen::StartDoingPuzzle()
+{
+	m_IsStartScreen = false;
+	ScatterPieces();
+}
+
 void CAssemblePictureScreen::OnMouseLBtnDown(float x, float y)
 {
+	if (m_IsStartScreen)
+		return;
+
 	// We search for the puzzle from top to bottom (from the end 
 	//   of the vector):
 	for (int i = static_cast<int>(m_Pieces.size()) - 1; i >= 0; --i)
@@ -378,8 +544,16 @@ void CAssemblePictureScreen::OnMouseLBtnUp()
 
 void CAssemblePictureScreen::HandleEventForButtons(const SDL_Event& event)
 {
-	for (auto& button : m_ButtonsForAssembling)
-		button.HandleEvent(event);
+	if (!m_IsStartScreen)
+	{
+		for (auto& button : m_ButtonsForAssembling)
+			button.HandleEvent(event);
+	}
+	else
+	{
+		for (auto button : m_ButtonsForStart)
+			button->HandleEvent(event);
+	}
 }
 
 void CAssemblePictureScreen::DrawScreen()
@@ -421,8 +595,17 @@ void CAssemblePictureScreen::DrawScreen()
 		m_FireworkForVictory.CalcAndDrawFirework();
 
 	// Buttons are drawn after all other elements:
-	for (const auto& button : m_ButtonsForAssembling)
-		button.DrawButton();
+	if (!m_IsStartScreen)
+	{
+		for (const auto& button : m_ButtonsForAssembling)
+			button.DrawButton();
+	}
+	else
+	{
+		for (const auto button : m_ButtonsForStart)
+			button->DrawButton();
+		RenderGoldFrame(m_Renderer, m_FrameForStartScreen, 6.f);
+	}
 
 	SDL_RenderPresent(m_Renderer);
 
