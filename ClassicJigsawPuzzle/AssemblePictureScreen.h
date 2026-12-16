@@ -41,13 +41,11 @@ public:
 	// Clears the previous picture and its tiles, then loads a new picture 
 	//   from imgFilePath. If loading failed, creates a backfall surface for 
 	//   the picture.
-	void SetPicture(std::string &imgFilePath);
+	// If createPieces == true, it also creates puzzles from the picture.
+	void SetPicture(std::string &imgFilePath, bool createPieces = true);
 
 	void ShowWholePicture(bool show);
 	bool IsWholePictureShown();
-
-	// Creates puzzles from the whole picture
-	void CreatePieces(int rows, int cols);
 
 	void OnMouseLBtnDown(float x, float y) override;
 	// Processes dragging
@@ -69,6 +67,16 @@ public:
 private:
 	// A helper for the basic constructor
 	void InitButtons();
+
+	// Creates pieces from the whole picture, the pieces stay in their places
+	void CreatePieces();
+	// Scatters pieces previously created
+	void ScatterPieces();
+
+	// Starts the game by scattering pieces of the picture.
+	// Must be called after the user has selected the amount of puzzles and 
+	//   clicked "Play" on Start Screen.
+	void StartDoingPuzzle();
 
 	// Clears SDL surfaces and textures, resets initial parameters of the game
 	void ClearAndResetAll();
@@ -110,10 +118,15 @@ private:
 	SDL_Surface* m_WholePictureSurf;
 	SDL_Texture* m_WholePictureTexture;
 	float m_WholePictureW, m_WholePictureH;
+	int m_DifficultyLevel = 1;	// 0 = easy, 1 = normal, 2 = hard
 	std::vector<Piece> m_Pieces;
 	float m_PieceW, m_PieceH;
 	// The origin of the board where puzzles are magnetized to form a picture
 	PointF m_BoardOrigin;
+
+	// Flag for Start Screen at the beggining where the whole picture is shown 
+	//   and the user chooses the amount of puzzles to play. 
+	bool m_IsStartScreen;
 
 	bool m_ShowWholePicture;
 
@@ -130,4 +143,6 @@ private:
 	bool m_IsTimeForSelectPictureScreen;
 
 	std::vector<CButton> m_ButtonsForAssembling;
+	std::vector<CButton*> m_ButtonsForStart;	// Buttons for Start Screen
+	SDL_FRect m_FrameForStartScreen{};
 };
