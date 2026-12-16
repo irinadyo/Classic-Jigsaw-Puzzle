@@ -7,7 +7,9 @@
 
 #include <SDL3_image/SDL_image.h>
 
+////////////////////////////////////////////////////////////////////////////////
 // Helpers:
+
 SDL_Texture* CopyTexture(SDL_Renderer* renderer, SDL_Texture* src)
 {
 	if (!renderer || !src)
@@ -96,6 +98,12 @@ SDL_Texture* LoadIconAsWhite(SDL_Renderer* renderer, const char* path)
 
 	return texture;
 }
+
+// Helpers
+////////////////////////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////////////////////////
+// CButton
 
 CButton::CButton(SDL_Renderer *renderer, SDL_FRect &rect, TTF_Font *font, 
 	const char *label, std::function<void()> onClick, const char* iconPath)
@@ -236,11 +244,15 @@ void CButton::HandleEvent(const SDL_Event& event)
 	}
 }
 
+SDL_Color CButton::GetCurrBkgColor() const
+{
+	return (m_IsPressed)? m_PressColor : (m_IsHovered)? 
+		m_HoverColor : m_NormalColor;
+}
+
 void CButton::DrawButton() const
 {
-	const SDL_Color currColor = (m_IsPressed)? m_PressColor 
-		: 
-		(m_IsHovered)? m_HoverColor : m_NormalColor;
+	const SDL_Color currColor = GetCurrBkgColor();
 
 	SDL_SetRenderDrawColor(m_Renderer, currColor.r, currColor.g, currColor.b, 
 		currColor.a);
@@ -279,3 +291,6 @@ void CButton::DrawButton() const
 		SDL_RenderTexture(m_Renderer, m_TextTexture, nullptr, &textRect);
 	}
 }
+
+// CButton
+////////////////////////////////////////////////////////////////////////////////
