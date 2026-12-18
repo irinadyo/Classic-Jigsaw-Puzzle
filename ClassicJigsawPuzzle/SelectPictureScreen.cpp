@@ -110,14 +110,15 @@ void CSelectPictureScreen::CalcPicsRects()
 		: std::max(1, static_cast<int>((m_AllPlayAreaW - padding) 
 			/ (tileSize + padding)));
 
-	// gridWidth and gridHeight are only used if c_FixedNumOfCols > 0:
+	// gridWidth, gridHeight, fixedRows are only used if c_FixedNumOfCols > 0:
+	const int fixedRows = m_AllPicsTextures.size() / c_FixedNumOfCols 
+		+ ((m_AllPicsTextures.size() % c_FixedNumOfCols)? 1 : 0);
 	const int gridWidth = (c_FixedNumOfCols > 0)? 
 		static_cast<int>(tileSize) * c_FixedNumOfCols 
 			+ static_cast<int>(padding) * (c_FixedNumOfCols + 1) : 0;
 	const int gridHeight = (c_FixedNumOfCols > 0)? 
-		(m_AllPicsTextures.size() / c_FixedNumOfCols) 
-		* static_cast<int>(tileSize) + (m_AllPicsTextures.size() 
-			/ c_FixedNumOfCols + 1) * static_cast<int>(padding) : 0;
+		fixedRows * static_cast<int>(tileSize) + (fixedRows + 1) 
+		* static_cast<int>(padding) : 0;
 
 	const int startX = (c_FixedNumOfCols > 0)? 
 		(m_AllPlayAreaW - gridWidth) / 2 : 0;
