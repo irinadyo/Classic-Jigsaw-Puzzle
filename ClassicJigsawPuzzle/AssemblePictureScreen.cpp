@@ -583,7 +583,8 @@ void CAssemblePictureScreen::DrawScreen()
 	{
 		SDL_FRect dstRect = { p.pos.x, p.pos.y, static_cast<float>(p.w), 
 			static_cast<float>(p.h) };
-		SDL_RenderTexture(m_Renderer, p.texture, nullptr, &dstRect);
+		if (!m_ShowWholePicture)
+			SDL_RenderTexture(m_Renderer, p.texture, nullptr, &dstRect);
 		if (!m_IsVictory)
 		{
 			if (m_MagnetizedGroupIds.count(p.groupId) > 0)
