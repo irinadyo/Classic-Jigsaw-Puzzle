@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 //
-// Game.h: contains CGame class for the main program cycle and additional 
+// Game.h: contains CGame class for the main program loop and additional 
 //   universal stuff like a random generator.
 //
 
@@ -64,7 +64,7 @@ public:
 ////////////////////////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////////////////////////
-// CGame class contains the main program cycle and additional universal stuff 
+// CGame class contains the main program loop and additional universal stuff 
 //   like a random generator. It is designed as a singlton.
 
 class CGame
@@ -79,7 +79,7 @@ public:
 	CGame(CGame&&) = delete;
 	CGame& operator = (CGame&&) = delete;
 
-	// The main program cycle
+	// The main program loop
 	int Run();
 
 	void SwitchToSelectPictureScreen(bool askUserConfirm);
