@@ -32,7 +32,9 @@ std::string stringf(const char* format, Args... args)
 	return std::string(buf.data(), buf.data() + size - 1);
 }
 
+////////////////////////////////////////////////////////////////////////////////
 // CNonCopyableRng class contains non-copyable random generator
+
 class CNonCopyableRng 
 {
 private:
@@ -58,8 +60,13 @@ public:
 	static constexpr result_type max() { return std::mt19937::max(); }
 };
 
+// CNonCopyableRng
+////////////////////////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////////////////////////
 // CGame class contains the main program cycle and additional universal stuff 
 //   like a random generator. It is designed as a singlton.
+
 class CGame
 {
 public:
@@ -118,3 +125,6 @@ private:
 	// Random generation:
 	CNonCopyableRng m_RandomGenerator;
 };
+
+// CGame
+////////////////////////////////////////////////////////////////////////////////

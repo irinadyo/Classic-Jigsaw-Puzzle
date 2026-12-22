@@ -24,6 +24,9 @@ bool IsImageExtension(const fs::path& ext)
 		extStr == ".gif" || extStr == ".tiff");
 }
 
+////////////////////////////////////////////////////////////////////////////////
+// CSelectPictureScreen
+
 CSelectPictureScreen::CSelectPictureScreen(
 	SDL_Renderer* renderer, int allPlayAreaW, int allPlayAreaH)
 	:
@@ -211,3 +214,6 @@ void CSelectPictureScreen::DrawScreen()
 
 	SDL_RenderPresent(m_Renderer);
 }
+
+// CSelectPictureScreen
+////////////////////////////////////////////////////////////////////////////////

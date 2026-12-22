@@ -11,8 +11,10 @@
 #include <random>
 #include <vector>
 
+////////////////////////////////////////////////////////////////////////////////
 // CFirework class calculates and draws firework over some SDL window within 
 //   a specified time. It doesn't draw any background.
+
 class CFirework
 {
 public:
@@ -69,3 +71,6 @@ private:
 	// Particles for all the blasts of the current firework
 	std::vector<Particle> m_AllParticles;
 };
+
+// CFirework
+////////////////////////////////////////////////////////////////////////////////

@@ -12,6 +12,10 @@
 
 #include "BasicScreen.h"
 
+////////////////////////////////////////////////////////////////////////////////
+// CSelectPictureScreen class provides a screen where the user selects a 
+//   picture that will be assembled during the game.
+
 class CSelectPictureScreen : public CBasicScreen
 {
 public:
@@ -50,3 +54,6 @@ private:
 	//   without a strict grid structure.
 	const int c_FixedNumOfCols = 4;
 };
+
+// CSelectPictureScreen
+////////////////////////////////////////////////////////////////////////////////

@@ -7,6 +7,9 @@
 
 using namespace std;
 
+////////////////////////////////////////////////////////////////////////////////
+// CBasicScreen
+
 CBasicScreen::CBasicScreen(SDL_Renderer* renderer, int allPlayAreaW, 
 	int allPlayAreaH)
 	:
@@ -30,3 +33,6 @@ CBasicScreen::CBasicScreen(SDL_Renderer* renderer, int allPlayAreaW,
 			"Error in %s: allPlayAreaH == %d", __func__, m_AllPlayAreaH);
 	}
 }
+
+// CBasicScreen
+////////////////////////////////////////////////////////////////////////////////

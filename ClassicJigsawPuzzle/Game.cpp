@@ -7,6 +7,9 @@
 
 using namespace std;
 
+////////////////////////////////////////////////////////////////////////////////
+// CGame
+
 CGame& CGame::GetInstance()
 {
 	static CGame inst;
@@ -284,3 +287,6 @@ bool CGame::ShowYesNoDialog(const string &title, const string &message)
 	// Return true if the user pressed "Yes" (ID == 1)
 	return (buttonid == 1);
 }
+
+// CGame
+////////////////////////////////////////////////////////////////////////////////

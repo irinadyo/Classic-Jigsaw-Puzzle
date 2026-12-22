@@ -20,8 +20,10 @@ struct PointF
 	float x, y;
 };
 
-//   CAssemblePictureScreen class prepares puzzles (pieces) from a picture, 
+////////////////////////////////////////////////////////////////////////////////
+// CAssemblePictureScreen class prepares puzzles (pieces) from a picture, 
 //   draws them and processes mouse events related to moving puzzles.
+
 class CAssemblePictureScreen : public CBasicScreen
 {
 public:
@@ -146,3 +148,6 @@ private:
 	std::vector<CButton*> m_ButtonsForStart;	// Buttons for Start Screen
 	SDL_FRect m_FrameForStartScreen{};
 };
+
+// CAssemblePictureScreen
+////////////////////////////////////////////////////////////////////////////////

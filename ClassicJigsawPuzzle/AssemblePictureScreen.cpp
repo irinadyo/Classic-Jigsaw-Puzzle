@@ -86,6 +86,9 @@ void RenderGoldFrame(SDL_Renderer* renderer, const SDL_FRect& rect,
 	SDL_RenderRect(renderer, &innerHighlight);
 }
 
+////////////////////////////////////////////////////////////////////////////////
+// CAssemblePictureScreen
+
 CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer, 
 	int allPlayAreaW, int allPlayAreaH, bool createFallbackSurf)
 	:
@@ -804,3 +807,6 @@ SDL_Surface* CAssemblePictureScreen::ResizeSurfaceToFitScreen(
 		newHeight, SDL_SCALEMODE_LINEAR);
 	return resized;
 }
+
+// CAssemblePictureScreen
+////////////////////////////////////////////////////////////////////////////////
