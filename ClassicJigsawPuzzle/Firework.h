@@ -27,11 +27,14 @@ public:
 	void StartFireworkForVictory(float fireworkDuration, 
 		float timeBetweenBlasts);
 
-	bool IsFireworkActive() { return m_FireworkIsActive; }
+	bool IsFireworkActive() const { return m_FireworkIsActive; }
 	void DisableFirework();
 
+	// Calculates positions of all the firework's particles at the current 
+	//   moment. Must be called before drawing.
+	void CalcFirework();
 	// Draws firework without background
-	void CalcAndDrawFirework();
+	void DrawFirework() const;
 
 private:
 	// Prepares particles for a blast with the center in (cx, cy).
@@ -47,8 +50,8 @@ private:
 	bool m_FireworkIsActive;
 	Uint64 m_FireworkStartTime;	// in msec
 
-	// These parameters are used in CalcAndDrawFirework():
-	Uint64 m_LastTimeOfCalcAndDraw;	// in msec
+	// These parameters are used in CalcFirework():
+	Uint64 m_LastTimeOfCalc;	// in msec
 	Uint64 m_LastBlastTime;	// in msec
 
 	// Parameters of firework set by the client:

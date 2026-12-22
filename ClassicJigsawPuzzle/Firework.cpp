@@ -20,7 +20,7 @@ CFirework::CFirework()
 	m_TimeBetweenBlasts(c_DefaultTimeBetweenBlasts),
 	m_FireworkIsActive(false),
 	m_FireworkStartTime(0),
-	m_LastTimeOfCalcAndDraw(0),
+	m_LastTimeOfCalc(0),
 	m_LastBlastTime(0)
 {
 }
@@ -61,7 +61,7 @@ void CFirework::StartFireworkForVictory(float fireworkDuration,
 	m_FireworkDuration = fireworkDuration;
 	m_TimeBetweenBlasts = timeBetweenBlasts;
 	m_FireworkIsActive = true;
-	m_FireworkStartTime = 0;	// will be updated in CalcAndDrawFirework()
+	m_FireworkStartTime = 0;	// will be updated in CalcFirework()
 
 	// The first blast at the center of the window
 	SpawnBlast(m_WindowW / 2.f, m_WindowH / 2.f);
@@ -111,7 +111,7 @@ void CFirework::DisableFirework()
 	ClearParticles();
 }
 
-void CFirework::CalcAndDrawFirework()
+void CFirework::CalcFirework()
 {
 	if (!m_FireworkIsActive)
 		return;
@@ -120,7 +120,7 @@ void CFirework::CalcAndDrawFirework()
 	{	// So this method is called for the first time after the current 
 		//   firework started.
 		m_FireworkStartTime = SDL_GetTicks();
-		m_LastTimeOfCalcAndDraw = m_LastBlastTime = SDL_GetTicks();
+		m_LastTimeOfCalc = m_LastBlastTime = SDL_GetTicks();
 	}
 
 	Uint64 currentTime = SDL_GetTicks();
@@ -130,19 +130,16 @@ void CFirework::CalcAndDrawFirework()
 		return;
 	}
 
-	float dt = (currentTime - m_LastTimeOfCalcAndDraw) / 1000.0f;
-
-	// Enable color blending for smooth fading (transparency)
-	SDL_SetRenderDrawBlendMode(m_Renderer, SDL_BLENDMODE_BLEND);
+	float dt = (currentTime - m_LastTimeOfCalc) / 1000.0f;
 
 	// The time for a next blast:
-	if ((currentTime - m_LastBlastTime) / 1000.f >= m_TimeBetweenBlasts) 
+	if ((currentTime - m_LastBlastTime) / 1000.f >= m_TimeBetweenBlasts)
 	{
 		m_LastBlastTime = SDL_GetTicks();
 		CNonCopyableRng& randomGen = CGame::GetInstance().GetRandomGen();
-		uniform_real_distribution<float> distX(100.f, 
+		uniform_real_distribution<float> distX(100.f,
 			static_cast<float>(m_WindowW - 101));
-		uniform_real_distribution<float> distY(50.f, 
+		uniform_real_distribution<float> distY(50.f,
 			static_cast<float>(m_WindowH - 51));
 		float rx = distX(randomGen);
 		float ry = distY(randomGen);
@@ -162,7 +159,7 @@ void CFirework::CalcAndDrawFirework()
 			m_AllParticles[i] = m_AllParticles.back();
 			m_AllParticles.pop_back();
 		}
-		else 
+		else
 		{
 			m_AllParticles[i].vx *= drag;
 			m_AllParticles[i].vy *= drag;
@@ -173,6 +170,16 @@ void CFirework::CalcAndDrawFirework()
 			++i;
 		}
 	}
+	m_LastTimeOfCalc = SDL_GetTicks();
+}
+
+void CFirework::DrawFirework() const
+{
+	if (!m_FireworkIsActive)
+		return;
+
+	// Enable color blending for smooth fading (transparency)
+	SDL_SetRenderDrawBlendMode(m_Renderer, SDL_BLENDMODE_BLEND);
 
 	// Particles rendering:
 	for (const auto& p : m_AllParticles)
@@ -186,8 +193,6 @@ void CFirework::CalcAndDrawFirework()
 		SDL_FRect rect = { p.x - 1.5f, p.y - 1.5f, 3.0f, 3.0f };
 		SDL_RenderFillRect(m_Renderer, &rect);
 	}
-
-	m_LastTimeOfCalcAndDraw = SDL_GetTicks();
 }
 
 void CFirework::ClearParticles()
