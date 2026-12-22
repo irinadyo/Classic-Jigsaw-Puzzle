@@ -559,7 +559,40 @@ void CAssemblePictureScreen::HandleEventForButtons(const SDL_Event& event)
 	}
 }
 
-void CAssemblePictureScreen::DrawScreen()
+void CAssemblePictureScreen::CheckAndUpdateGameState()
+{
+	if (m_IsVictory && m_FireworkForVictory.IsFireworkActive())
+	{
+		m_FireworkForVictory.CalcFirework();
+	}
+	else if (!m_IsVictory)
+	{
+		int countOfMagnetizedPuzzles = 0;
+		for (const auto& p : m_Pieces)
+		{
+			if (m_MagnetizedGroupIds.count(p.groupId) > 0)
+				countOfMagnetizedPuzzles++;
+		}
+		if (countOfMagnetizedPuzzles == m_Pieces.size())
+		{
+			m_FireworkForVictory.StartFireworkForVictory();
+			m_IsVictory = true;
+			m_VictoryStartTime = SDL_GetTicks();
+		}
+	}
+
+	// Check if it's time to switch to Select Picture Screen after victory:
+	if (m_IsVictory)
+	{
+		if ((SDL_GetTicks() - m_VictoryStartTime) / 1000.f 
+			>= c_VictoryDuration)
+		{
+			m_IsTimeForSelectPictureScreen = true;
+		}
+	}	
+}
+
+void CAssemblePictureScreen::DrawScreen() const
 {
 	SDL_SetRenderDrawColor(m_Renderer, c_BackgroundColor.r, 
 		c_BackgroundColor.g, c_BackgroundColor.b, c_BackgroundColor.a);
@@ -580,23 +613,17 @@ void CAssemblePictureScreen::DrawScreen()
 			&boardRect);
 	}
 
-	// Drawing all the puzzles and checking if the picture is complited:
-	int countOfMagnetizedPuzzles = 0;
+	// Drawing all the puzzles:
 	for (const auto& p : m_Pieces)
 	{
 		SDL_FRect dstRect = { p.pos.x, p.pos.y, static_cast<float>(p.w), 
 			static_cast<float>(p.h) };
 		if (!m_ShowWholePicture)
 			SDL_RenderTexture(m_Renderer, p.texture, nullptr, &dstRect);
-		if (!m_IsVictory)
-		{
-			if (m_MagnetizedGroupIds.count(p.groupId) > 0)
-				countOfMagnetizedPuzzles++;
-		}
 	}
 
 	if (m_IsVictory && m_FireworkForVictory.IsFireworkActive())
-		m_FireworkForVictory.CalcAndDrawFirework();
+		m_FireworkForVictory.DrawFirework();
 
 	// Buttons are drawn after all other elements:
 	if (!m_IsStartScreen)
@@ -612,23 +639,6 @@ void CAssemblePictureScreen::DrawScreen()
 	}
 
 	SDL_RenderPresent(m_Renderer);
-
-	if (countOfMagnetizedPuzzles == m_Pieces.size() && !m_IsVictory)
-	{
-		m_FireworkForVictory.StartFireworkForVictory();
-		m_IsVictory = true;
-		m_VictoryStartTime = SDL_GetTicks();
-	}
-
-	// Check if it's time to switch to Select Picture Screen after victory:
-	if (m_IsVictory)
-	{
-		if ((SDL_GetTicks() - m_VictoryStartTime) / 1000.f
-			>= c_VictoryDuration)
-		{
-			m_IsTimeForSelectPictureScreen = true;
-		}
-	}
 }
 
 bool CAssemblePictureScreen::IsTimeForSelectPictureScreen()

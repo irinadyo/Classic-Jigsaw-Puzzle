@@ -23,7 +23,9 @@ public:
 
 	virtual void HandleEventForButtons(const SDL_Event& event) = 0;
 
-	virtual void DrawScreen() = 0;
+	// Should be called during each iteration of the main loop: 
+	virtual void CheckAndUpdateGameState() = 0;
+	virtual void DrawScreen() const = 0;
 
 protected:
 	SDL_Renderer* m_Renderer;

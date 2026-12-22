@@ -167,7 +167,7 @@ string CSelectPictureScreen::GetFilePathOfPicSelected()
 	return {};
 }
 
-void CSelectPictureScreen::DrawScreen()
+void CSelectPictureScreen::DrawScreen() const
 {
 	SDL_SetRenderDrawColor(m_Renderer, c_BackgroundColor.r, 
 		c_BackgroundColor.g, c_BackgroundColor.b, c_BackgroundColor.a);

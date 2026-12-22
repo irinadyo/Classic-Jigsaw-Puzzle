@@ -58,7 +58,9 @@ public:
 
 	void HandleEventForButtons(const SDL_Event& event) override;
 
-	void DrawScreen() override;
+	void CheckAndUpdateGameState() override;
+
+	void DrawScreen() const override;
 
 	// Returns true if the specified time has passed after the victory, so the 
 	//  game should automatically switch to Select Picture Screen.
