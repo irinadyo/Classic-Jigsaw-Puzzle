@@ -62,10 +62,6 @@ public:
 
 	void DrawScreen() const override;
 
-	// Returns true if the specified time has passed after the victory, so the 
-	//  game should automatically switch to Select Picture Screen.
-	bool IsTimeForSelectPictureScreen();
-
 	void OnSwitchingToSelectPictureScreen();
 
 private:
@@ -144,7 +140,6 @@ private:
 	// When this time passes after the victory, the game will automatically 
 	//   switch to Select Picture Screen.
 	const float c_VictoryDuration = 4;	// in seconds
-	bool m_IsTimeForSelectPictureScreen;
 
 	std::vector<CButton> m_ButtonsForAssembling;
 	std::vector<CButton*> m_ButtonsForStart;	// Buttons for Start Screen

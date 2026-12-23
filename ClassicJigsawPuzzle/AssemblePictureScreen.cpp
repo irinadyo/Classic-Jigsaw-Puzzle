@@ -96,7 +96,6 @@ CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer,
 	m_IsStartScreen(true),
 	m_IsVictory(false),
 	m_DraggedGroup(-1),
-	m_IsTimeForSelectPictureScreen(false),
 	m_ShowWholePicture(false)
 {
 	if (createFallbackSurf)
@@ -226,7 +225,6 @@ void CAssemblePictureScreen::ClearAndResetAll()
 	m_IsVictory = false;
 	m_DraggedGroup = -1;
 	m_MagnetizedGroupIds.clear();
-	m_IsTimeForSelectPictureScreen = false;
 }
 
 CAssemblePictureScreen::~CAssemblePictureScreen()
@@ -587,7 +585,7 @@ void CAssemblePictureScreen::CheckAndUpdateGameState()
 		if ((SDL_GetTicks() - m_VictoryStartTime) / 1000.f 
 			>= c_VictoryDuration)
 		{
-			m_IsTimeForSelectPictureScreen = true;
+			CGame::GetInstance().SwitchToSelectPictureScreen(false);
 		}
 	}	
 }
@@ -639,11 +637,6 @@ void CAssemblePictureScreen::DrawScreen() const
 	}
 
 	SDL_RenderPresent(m_Renderer);
-}
-
-bool CAssemblePictureScreen::IsTimeForSelectPictureScreen()
-{
-	return m_IsTimeForSelectPictureScreen;
 }
 
 void CAssemblePictureScreen::OnSwitchingToSelectPictureScreen()

@@ -220,14 +220,6 @@ int CGame::Run()
 		m_CurrScreen->CheckAndUpdateGameState();
 		// Rendering:
 		m_CurrScreen->DrawScreen();
-
-		if (!m_IsSelectionNotAssemblimg)
-		{
-			if (m_AssemblePictureScreen->IsTimeForSelectPictureScreen())
-			{
-				SwitchToSelectPictureScreen(false);
-			}
-		}
 	}
 	return 0;
 }
