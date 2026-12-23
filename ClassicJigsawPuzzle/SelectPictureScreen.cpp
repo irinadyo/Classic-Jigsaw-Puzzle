@@ -167,6 +167,14 @@ string CSelectPictureScreen::GetFilePathOfPicSelected()
 	return {};
 }
 
+void CSelectPictureScreen::CheckAndUpdateGameState()
+{
+	if (!GetFilePathOfPicSelected().empty())
+	{
+		CGame::GetInstance().SwitchToAssemblePictureScreen();
+	}
+}
+
 void CSelectPictureScreen::DrawScreen() const
 {
 	SDL_SetRenderDrawColor(m_Renderer, c_BackgroundColor.r, 

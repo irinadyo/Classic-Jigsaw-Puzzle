@@ -34,7 +34,7 @@ public:
 	std::string GetFilePathOfPicSelected();
 	void UndoSelection() { m_IndexOfSelectedPic = -1; }
 
-	void CheckAndUpdateGameState() override {}
+	void CheckAndUpdateGameState() override;
 
 	void DrawScreen() const override;
 

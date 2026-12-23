@@ -187,14 +187,6 @@ int CGame::Run()
 				&& event.button.button == SDL_BUTTON_LEFT)
 			{
 				m_CurrScreen->OnMouseLBtnUp();
-				if (m_IsSelectionNotAssemblimg)
-				{
-					if (!m_SelectPictureScreen->
-						GetFilePathOfPicSelected().empty())
-					{
-						SwitchToAssemblePictureScreen();
-					}
-				}
 			}
 			else if (event.type == SDL_EVENT_KEY_DOWN)
 			{
