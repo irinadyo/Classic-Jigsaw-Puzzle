@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include "AboutScreen.h"
 #include "AssemblePictureScreen.h"
 #include "BasicScreen.h"
 #include "SelectPictureScreen.h"
@@ -84,8 +85,12 @@ public:
 
 	void SwitchToSelectPictureScreen(bool askUserConfirm);
 	void SwitchToAssemblePictureScreen();
+	void ShowAboutScreen(bool show);
 
-	TTF_Font* GetFont() { return m_Font; }
+	TTF_Font* GetButtonFont() { return m_ButtonFont; }
+	TTF_Font* GetHeaderFont() { return m_HeaderFont; }
+	TTF_Font* GetPlainTextFont() { return m_PlainTextFont; }
+	TTF_Font* GetLinkFont() { return m_LinkFont; }
 
 	// Gets random generator
 	CNonCopyableRng& GetRandomGen() { return m_RandomGenerator; }
@@ -108,10 +113,12 @@ private:
 	~CGame();
 
 	void InitScreens();
+	void LoadFonts();
 
 	SDL_Window *m_MainWindow;
 	SDL_Renderer* m_Renderer;
 
+	CAboutScreen *m_AboutScreen;
 	CSelectPictureScreen *m_SelectPictureScreen;
 	CAssemblePictureScreen *m_AssemblePictureScreen;
 	// A pointer to the current screen (it can be Select Picture Screen or 
@@ -120,7 +127,11 @@ private:
 	// This flag is true when Select Picture Screen is shown
 	bool m_IsSelectionNotAssemblimg;
 
-	TTF_Font* m_Font;
+	// Fonts:
+	TTF_Font* m_ButtonFont;
+	TTF_Font* m_HeaderFont;
+	TTF_Font* m_PlainTextFont;
+	TTF_Font* m_LinkFont;
 
 	// Random generation:
 	CNonCopyableRng m_RandomGenerator;

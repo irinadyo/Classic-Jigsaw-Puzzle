@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "BasicScreen.h"
+#include "Button.h"
 
 ////////////////////////////////////////////////////////////////////////////////
 // CSelectPictureScreen class provides a screen where the user selects a 
@@ -29,7 +30,7 @@ public:
 	void OnMouseMove(float x, float y) override {}
 	void OnMouseLBtnUp() override {}
 
-	void HandleEventForButtons(const SDL_Event& event) override {}
+	void HandleEventForButtons(const SDL_Event& event) override;
 
 	std::string GetFilePathOfPicSelected();
 	void UndoSelection() { m_IndexOfSelectedPic = -1; }
@@ -55,6 +56,8 @@ private:
 	// Otherwise pictures are drawn row by row from the top left corner 
 	//   without a strict grid structure.
 	const int c_FixedNumOfCols = 4;
+
+	std::vector<CButton> m_Buttons;
 };
 
 // CSelectPictureScreen

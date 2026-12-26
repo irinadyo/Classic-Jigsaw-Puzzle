@@ -20,10 +20,14 @@ CGame::CGame()
 	:
 	m_MainWindow(nullptr),
 	m_Renderer(nullptr),
+	m_AboutScreen(nullptr),
 	m_SelectPictureScreen(nullptr),
 	m_AssemblePictureScreen(nullptr),
 	m_CurrScreen(nullptr),
-	m_Font(nullptr)
+	m_ButtonFont(nullptr),
+	m_HeaderFont(nullptr),
+	m_PlainTextFont(nullptr),
+	m_LinkFont(nullptr)
 {
 	if (!SDL_Init(SDL_INIT_VIDEO))
 	{
@@ -32,11 +36,7 @@ CGame::CGame()
 	}
 	TTF_Init();
 
-	m_Font = TTF_OpenFont("res/ArialNova-Bold.ttf", 20.0f);
-	if (!m_Font)
-	{
-		SDL_Log("TTF_OpenFont error: %s", SDL_GetError());
-	}
+	LoadFonts();
 
 	// The window's width and height will be recalculated according to the 
 	//   current display resolution:
@@ -71,6 +71,30 @@ CGame::CGame()
 	SDL_SetRenderVSync(m_Renderer, 1);
 }
 
+void CGame::LoadFonts()
+{
+	m_ButtonFont = TTF_OpenFont("res/ArialNova-Bold.ttf", 20.0f);
+	if (!m_ButtonFont)
+	{
+		SDL_Log("TTF_OpenFont error: %s", SDL_GetError());
+	}
+	m_HeaderFont = TTF_OpenFont("res/OpenSans-ExtraBold.ttf", 40.0f);
+	if (!m_HeaderFont)
+	{
+		SDL_Log("TTF_OpenFont error: %s", SDL_GetError());
+	}
+	m_PlainTextFont = TTF_OpenFont("res/OpenSans-Regular.ttf", 20.0f);
+	if (!m_PlainTextFont)
+	{
+		SDL_Log("TTF_OpenFont error: %s", SDL_GetError());
+	}
+	m_LinkFont = TTF_OpenFont("res/OpenSans-Italic.ttf", 30.0f);
+	if (!m_LinkFont)
+	{
+		SDL_Log("TTF_OpenFont error: %s", SDL_GetError());
+	}
+}
+
 void CGame::InitScreens()
 {
 	int windowW, windowH;
@@ -90,6 +114,8 @@ void CGame::InitScreens()
 
 	m_CurrScreen = m_SelectPictureScreen;
 	m_IsSelectionNotAssemblimg = true;
+
+	m_AboutScreen = new CAboutScreen(m_Renderer, windowW, windowH);
 }
 
 CGame::~CGame()
@@ -98,10 +124,19 @@ CGame::~CGame()
 		delete m_SelectPictureScreen;
 	if (m_AssemblePictureScreen != nullptr)
 		delete m_AssemblePictureScreen;
+	if (m_AboutScreen != nullptr)
+		delete m_AboutScreen;
 
 	// Resource cleanup:
-	if (m_Font != nullptr)
-		TTF_CloseFont(m_Font);
+	if (m_ButtonFont != nullptr)
+		TTF_CloseFont(m_ButtonFont);
+	if (m_HeaderFont != nullptr)
+		TTF_CloseFont(m_HeaderFont);
+	if (m_PlainTextFont != nullptr)
+		TTF_CloseFont(m_PlainTextFont);
+	if (m_LinkFont != nullptr)
+		TTF_CloseFont(m_LinkFont);
+
 	TTF_Quit();
 	SDL_DestroyRenderer(m_Renderer);
 	SDL_DestroyWindow(m_MainWindow);
@@ -133,6 +168,14 @@ void CGame::SwitchToAssemblePictureScreen()
 		m_SelectPictureScreen->GetFilePathOfPicSelected());
 	m_CurrScreen = m_AssemblePictureScreen;
 	m_IsSelectionNotAssemblimg = false;
+}
+
+void CGame::ShowAboutScreen(bool show)
+{
+	if (show)
+		m_CurrScreen = m_AboutScreen;
+	else 
+		m_CurrScreen = m_SelectPictureScreen;
 }
 
 int CGame::Run()

@@ -112,7 +112,7 @@ CAssemblePictureScreen::CAssemblePictureScreen(SDL_Renderer* renderer,
 
 void CAssemblePictureScreen::InitButtons()
 {
-	TTF_Font *mainFont = CGame::GetInstance().GetFont();
+	TTF_Font *buttonFont = CGame::GetInstance().GetButtonFont();
 
 	// Buttons for assembling:
 	{
@@ -122,14 +122,14 @@ void CAssemblePictureScreen::InitButtons()
 		const float buttonH = 40;
 
 		SDL_FRect switchRect{ startX, startY, buttonW, buttonH };
-		m_ButtonsForAssembling.push_back({ m_Renderer, switchRect, mainFont, 
+		m_ButtonsForAssembling.push_back({ m_Renderer, switchRect, buttonFont,
 			nullptr, [&]()
 				{ CGame::GetInstance().SwitchToSelectPictureScreen(!m_IsVictory); },
 			"res/grid.png" });
 
 		startX += buttonW + 20;
 		SDL_FRect showRect{ startX, startY, buttonW, buttonH };
-		m_ButtonsForAssembling.push_back({ m_Renderer, showRect, mainFont,
+		m_ButtonsForAssembling.push_back({ m_Renderer, showRect, buttonFont,
 			nullptr, [&]() { m_ShowWholePicture = !m_ShowWholePicture; },
 			"res/eye.png" });
 	}
@@ -150,27 +150,27 @@ void CAssemblePictureScreen::InitButtons()
 
 		SDL_FRect rectLevel1{ startX, startY, buttonW, buttonH };
 		CButton *level1 = new CRadioButton<int>(m_Renderer, rectLevel1, 
-			mainFont, "4 x 4", &m_DifficultyLevel, 0, [&]() 
+			buttonFont, "4 x 4", &m_DifficultyLevel, 0, [&]()
 			{ CreatePieces(); });
 		m_ButtonsForStart.push_back(level1);
 
 		startY += buttonH + 20;
 		SDL_FRect rectLevel2{ startX, startY, buttonW, buttonH };
 		CButton *level2 = new CRadioButton<int>(m_Renderer, rectLevel2, 
-			mainFont, "8 x 8", &m_DifficultyLevel, 1, [&]() 
+			buttonFont, "8 x 8", &m_DifficultyLevel, 1, [&]()
 			{ CreatePieces(); });
 		m_ButtonsForStart.push_back(level2);
 
 		startY += buttonH + 20;
 		SDL_FRect rectLevel3{ startX, startY, buttonW, buttonH };
 		CButton *level3 = new CRadioButton<int>(m_Renderer, rectLevel3, 
-			mainFont, "12 x 12", &m_DifficultyLevel, 2, [&]() 
+			buttonFont, "12 x 12", &m_DifficultyLevel, 2, [&]()
 			{ CreatePieces(); });
 		m_ButtonsForStart.push_back(level3);
 
 		startY += buttonH + 40;
 		SDL_FRect startGameRect{ startX, startY, buttonW, buttonH };
-		CButton *startGame = new CButton(m_Renderer, startGameRect, mainFont, 
+		CButton *startGame = new CButton(m_Renderer, startGameRect, buttonFont, 
 			"Play", [&]() { StartDoingPuzzle(); });
 		m_ButtonsForStart.push_back(startGame);
 	}
