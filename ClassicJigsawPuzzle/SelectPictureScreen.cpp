@@ -33,11 +33,29 @@ CSelectPictureScreen::CSelectPictureScreen(
 	CBasicScreen(renderer, allPlayAreaW, allPlayAreaH),
 	m_IndexOfSelectedPic(-1)
 {
+	TTF_Font *buttonFont = CGame::GetInstance().GetButtonFont();
+
+	const float margin = 20;
+	const float buttonW = 60;
+	const float buttonH = 45;
+	const float startX = m_AllPlayAreaW - buttonW - margin - 1;
+	const float startY = margin;
+
+	SDL_FRect switchRect{ startX, startY, buttonW, buttonH };
+	m_Buttons.push_back({ m_Renderer, switchRect, buttonFont,
+		nullptr, [&]()
+	{ CGame::GetInstance().ShowAboutScreen(true); }, "res/info.png" });
 }
 
 CSelectPictureScreen::~CSelectPictureScreen()
 {
 	ClearPics();
+}
+
+void CSelectPictureScreen::HandleEventForButtons(const SDL_Event& event)
+{
+	for (auto& button : m_Buttons)
+		button.HandleEvent(event);
 }
 
 void CSelectPictureScreen::CreatePics(const std::string &folderPath)
@@ -219,6 +237,9 @@ void CSelectPictureScreen::DrawScreen() const
 		if (m_IndexOfSelectedPic == i)
 			SDL_SetTextureColorMod(m_AllPicsTextures[i], 255, 255, 255);
 	}
+
+	for (const auto& button : m_Buttons)
+		button.DrawButton();
 
 	SDL_RenderPresent(m_Renderer);
 }
