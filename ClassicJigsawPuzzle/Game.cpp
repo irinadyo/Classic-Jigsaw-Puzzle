@@ -20,6 +20,7 @@ CGame::CGame()
 	:
 	m_MainWindow(nullptr),
 	m_Renderer(nullptr),
+	m_AboutScreen(nullptr),
 	m_SelectPictureScreen(nullptr),
 	m_AssemblePictureScreen(nullptr),
 	m_CurrScreen(nullptr),
@@ -113,6 +114,8 @@ void CGame::InitScreens()
 
 	m_CurrScreen = m_SelectPictureScreen;
 	m_IsSelectionNotAssemblimg = true;
+
+	m_AboutScreen = new CAboutScreen(m_Renderer, windowW, windowH);
 }
 
 CGame::~CGame()
@@ -121,6 +124,8 @@ CGame::~CGame()
 		delete m_SelectPictureScreen;
 	if (m_AssemblePictureScreen != nullptr)
 		delete m_AssemblePictureScreen;
+	if (m_AboutScreen != nullptr)
+		delete m_AboutScreen;
 
 	// Resource cleanup:
 	if (m_ButtonFont != nullptr)
@@ -163,6 +168,14 @@ void CGame::SwitchToAssemblePictureScreen()
 		m_SelectPictureScreen->GetFilePathOfPicSelected());
 	m_CurrScreen = m_AssemblePictureScreen;
 	m_IsSelectionNotAssemblimg = false;
+}
+
+void CGame::ShowAboutScreen(bool show)
+{
+	if (show)
+		m_CurrScreen = m_AboutScreen;
+	else 
+		m_CurrScreen = m_SelectPictureScreen;
 }
 
 int CGame::Run()

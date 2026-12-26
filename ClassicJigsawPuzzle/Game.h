@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include "AboutScreen.h"
 #include "AssemblePictureScreen.h"
 #include "BasicScreen.h"
 #include "SelectPictureScreen.h"
@@ -84,6 +85,7 @@ public:
 
 	void SwitchToSelectPictureScreen(bool askUserConfirm);
 	void SwitchToAssemblePictureScreen();
+	void ShowAboutScreen(bool show);
 
 	TTF_Font* GetButtonFont() { return m_ButtonFont; }
 	TTF_Font* GetHeaderFont() { return m_HeaderFont; }
@@ -116,6 +118,7 @@ private:
 	SDL_Window *m_MainWindow;
 	SDL_Renderer* m_Renderer;
 
+	CAboutScreen *m_AboutScreen;
 	CSelectPictureScreen *m_SelectPictureScreen;
 	CAssemblePictureScreen *m_AssemblePictureScreen;
 	// A pointer to the current screen (it can be Select Picture Screen or 
