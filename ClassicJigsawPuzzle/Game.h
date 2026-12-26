@@ -85,7 +85,10 @@ public:
 	void SwitchToSelectPictureScreen(bool askUserConfirm);
 	void SwitchToAssemblePictureScreen();
 
-	TTF_Font* GetFont() { return m_Font; }
+	TTF_Font* GetButtonFont() { return m_ButtonFont; }
+	TTF_Font* GetHeaderFont() { return m_HeaderFont; }
+	TTF_Font* GetPlainTextFont() { return m_PlainTextFont; }
+	TTF_Font* GetLinkFont() { return m_LinkFont; }
 
 	// Gets random generator
 	CNonCopyableRng& GetRandomGen() { return m_RandomGenerator; }
@@ -108,6 +111,7 @@ private:
 	~CGame();
 
 	void InitScreens();
+	void LoadFonts();
 
 	SDL_Window *m_MainWindow;
 	SDL_Renderer* m_Renderer;
@@ -120,7 +124,11 @@ private:
 	// This flag is true when Select Picture Screen is shown
 	bool m_IsSelectionNotAssemblimg;
 
-	TTF_Font* m_Font;
+	// Fonts:
+	TTF_Font* m_ButtonFont;
+	TTF_Font* m_HeaderFont;
+	TTF_Font* m_PlainTextFont;
+	TTF_Font* m_LinkFont;
 
 	// Random generation:
 	CNonCopyableRng m_RandomGenerator;
