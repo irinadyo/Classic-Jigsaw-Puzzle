@@ -127,13 +127,14 @@ void CAboutScreen::CreateButtons()
 {
 	TTF_Font *buttonFont = CGame::GetInstance().GetButtonFont();
 
-	float startX = (m_AllPlayAreaW - c_ButtonW) - 20;
+	float startX = 20;
 	float startY = 20;
 
 	SDL_FRect backRect{ startX, startY, c_ButtonW, c_ButtonH };
 	m_Buttons.push_back({ m_Renderer, backRect, buttonFont, 
-		"Back to pictures", [&]()
-			{ CGame::GetInstance().ShowAboutScreen(false); } });
+		"Back to pictures", [&]() 
+			{ CGame::GetInstance().ShowAboutScreen(false); }, 
+		"res/left-arrow.png" });
 
 	startX = m_HeaderRect.x + (m_HeaderRect.w - c_ButtonW) / 2;
 	startY = m_LinkRect.y + m_LinkRect.h + 20;
