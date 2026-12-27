@@ -240,11 +240,6 @@ void CAssemblePictureScreen::ShowWholePicture(bool show)
 	m_ShowWholePicture = show;
 }
 
-bool CAssemblePictureScreen::IsWholePictureShown()
-{
-	return m_ShowWholePicture;
-}
-
 void CAssemblePictureScreen::SetPicture(std::string &imgFilePath, 
 	bool createPieces)
 {

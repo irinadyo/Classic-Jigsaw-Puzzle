@@ -124,8 +124,6 @@ private:
 	// A pointer to the current screen (it can be Select Picture Screen or 
 	//   Assemble Picture Screen)
 	CBasicScreen *m_CurrScreen;
-	// This flag is true when Select Picture Screen is shown
-	bool m_IsSelectionNotAssemblimg;
 
 	// Fonts:
 	TTF_Font* m_ButtonFont;

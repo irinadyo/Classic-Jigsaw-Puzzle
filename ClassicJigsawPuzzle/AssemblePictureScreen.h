@@ -46,9 +46,6 @@ public:
 	// If createPieces == true, it also creates puzzles from the picture.
 	void SetPicture(std::string &imgFilePath, bool createPieces = true);
 
-	void ShowWholePicture(bool show);
-	bool IsWholePictureShown();
-
 	void OnMouseLBtnDown(float x, float y) override;
 	// Processes dragging
 	void OnMouseMove(float x, float y) override;
@@ -77,6 +74,10 @@ private:
 	// Must be called after the user has selected the amount of puzzles and 
 	//   clicked "Play" on Start Screen.
 	void StartDoingPuzzle();
+
+	// Shows the whole picture instead of scattered puzzles if "show" is true.
+	//   If "show" is false, shows scattered puzzles again.
+	void ShowWholePicture(bool show);
 
 	// Clears SDL surfaces and textures, resets initial parameters of the game
 	void ClearAndResetAll();

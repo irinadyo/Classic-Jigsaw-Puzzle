@@ -113,8 +113,6 @@ void CGame::InitScreens()
 		windowH);
 
 	m_CurrScreen = m_SelectPictureScreen;
-	m_IsSelectionNotAssemblimg = true;
-
 	m_AboutScreen = new CAboutScreen(m_Renderer, windowW, windowH);
 }
 
@@ -158,7 +156,6 @@ void CGame::SwitchToSelectPictureScreen(bool askUserConfirm)
 		m_AssemblePictureScreen->OnSwitchingToSelectPictureScreen();
 		m_CurrScreen = m_SelectPictureScreen;
 		m_SelectPictureScreen->UndoSelection();
-		m_IsSelectionNotAssemblimg = true;
 	}
 }
 
@@ -167,7 +164,6 @@ void CGame::SwitchToAssemblePictureScreen()
 	m_AssemblePictureScreen->SetPicture(
 		m_SelectPictureScreen->GetFilePathOfPicSelected());
 	m_CurrScreen = m_AssemblePictureScreen;
-	m_IsSelectionNotAssemblimg = false;
 }
 
 void CGame::ShowAboutScreen(bool show)
@@ -230,25 +226,6 @@ int CGame::Run()
 				&& event.button.button == SDL_BUTTON_LEFT)
 			{
 				m_CurrScreen->OnMouseLBtnUp();
-			}
-			else if (event.type == SDL_EVENT_KEY_DOWN)
-			{
-				// Ignore auto-repeat if the key is simply held down:
-				if (event.key.repeat)
-				{
-					continue;
-				}
-
-				// Now the N key turns on the picture selection screen:
-				if (event.key.key == SDLK_N && !m_IsSelectionNotAssemblimg)
-				{
-					SwitchToSelectPictureScreen(false);
-				}
-				else if (event.key.key == SDLK_I && !m_IsSelectionNotAssemblimg)
-				{
-					m_AssemblePictureScreen->ShowWholePicture(
-						!m_AssemblePictureScreen->IsWholePictureShown());
-				}
 			}
 		}
 
