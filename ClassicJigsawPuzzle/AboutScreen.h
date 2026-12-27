@@ -59,7 +59,7 @@ private:
 	SDL_FRect m_LinkRect {};
 
 	const char *c_Header = "Classic Jigsaw Puzzle";
-	const char *c_PlainText = "version 0.1\n""by Irina Domkina\n""web:";
+	const char *c_PlainText = "version %s\n""by Irina Domkina\n""web:";
 	const char *c_LinkText = 
 		"https://github.com/irinadyo/Classic-Jigsaw-Puzzle";
 

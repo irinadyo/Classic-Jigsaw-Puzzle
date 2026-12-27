@@ -5,6 +5,7 @@
 
 #include "AboutScreen.h"
 #include "Game.h"
+#include "version.h"
 
 #include <SDL3_image/SDL_image.h>
 
@@ -85,8 +86,9 @@ void CAboutScreen::CreateText()
 	}
 
 	// Plain text texture:
-	surf = TTF_RenderText_Blended_Wrapped(textFont, c_PlainText, 0, textColor, 
-		static_cast<int>(m_HeaderRect.w));
+	const std::string textWithVersion = stringf(c_PlainText, APP_VERSION_STR);
+	surf = TTF_RenderText_Blended_Wrapped(textFont, textWithVersion.c_str(), 
+		0, textColor, static_cast<int>(m_HeaderRect.w));
 	if (surf)
 	{
 		m_PlainTextTexture = SDL_CreateTextureFromSurface(m_Renderer, surf);
