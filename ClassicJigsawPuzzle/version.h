@@ -1,0 +1,13 @@
+#pragma once
+
+#define APP_VERSION_MAJOR 1
+#define APP_VERSION_MINOR 0
+#define APP_VERSION_PATCH 0
+
+#define APP_STR_HELPER(x) #x
+#define APP_STR(x)        APP_STR_HELPER(x)
+
+#define APP_VERSION_STR \
+    APP_STR(APP_VERSION_MAJOR) "." \
+    APP_STR(APP_VERSION_MINOR) "." \
+    APP_STR(APP_VERSION_PATCH)

@@ -1,0 +1,46 @@
+/////////////////////////////////////////////////////////////////////////////
+//
+// Information about the version and author that is not automatically editable 
+//   by Microsoft Visual Studio
+//
+
+#include <winres.h>
+#include "version.h"
+
+#ifdef APSTUDIO_INVOKED
+#error this file is not editable by Microsoft Visual C++
+#endif // APSTUDIO_INVOKED
+
+
+VS_VERSION_INFO VERSIONINFO
+	FILEVERSION    APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, 0
+	PRODUCTVERSION APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, 0
+	FILEFLAGSMASK  0x3fL
+#ifdef _DEBUG
+	FILEFLAGS      0x1L
+#else
+	FILEFLAGS      0x0L
+#endif
+	FILEOS         0x40004L
+	FILETYPE       0x1L
+	FILESUBTYPE    0x0L
+BEGIN
+	BLOCK "StringFileInfo"
+	BEGIN
+		BLOCK "040904b0"
+		BEGIN
+			VALUE "CompanyName", "irinadyo"
+			VALUE "LegalCopyright", "Copyright Irina Domkina"
+			VALUE "FileDescription", "Classic Jigsaw Puzzle"
+			VALUE "FileVersion", APP_VERSION_STR
+			VALUE "InternalName", "JigsawPuzzle.exe"
+			VALUE "OriginalFilename", "JigsawPuzzle.exe"
+			VALUE "ProductName", "Classic Jigsaw Puzzle"
+			VALUE "ProductVersion", APP_VERSION_STR
+		END
+	END
+	BLOCK "VarFileInfo"
+	BEGIN
+		VALUE "Translation", 0x409, 1200
+	END
+END
