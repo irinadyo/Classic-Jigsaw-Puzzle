@@ -56,6 +56,10 @@ private:
 	// Otherwise pictures are drawn row by row from the top left corner 
 	//   without a strict grid structure.
 	const int c_FixedNumOfCols = 4;
+	// SDL textures for pictures are created with this width to avoid 
+	//   white dots from overly rapid downscaling. This width is not necessary 
+	//   equal to their width during rendering, but is quite close to it.
+	const int c_ThumbWidth = 200;
 
 	std::vector<CButton> m_Buttons;
 };

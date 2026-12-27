@@ -24,6 +24,65 @@ bool IsImageExtension(const fs::path& ext)
 		extStr == ".gif" || extStr == ".tiff");
 }
 
+// Creates a thumbnail without white dots from overly rapid downscaling
+SDL_Texture* CreateSmoothDownscaledTexture(SDL_Renderer* renderer, 
+	SDL_Surface* source, int targetW, int targetH)
+{
+	if (!source || targetW <= 0 || targetH <= 0)
+	{
+		return nullptr;
+	}
+
+	// Working with a copy in 32-bit RGBA format:
+	SDL_Surface* current = SDL_ConvertSurface(source, SDL_PIXELFORMAT_RGBA32);
+	if (!current)
+	{
+		return nullptr;
+	}
+
+	// Removing hidden white color in transparent pixels (in sRGB space)
+	SDL_PremultiplySurfaceAlpha(current, false);
+
+	// Reducing in steps, by no more than a factor of 2 per iteration:
+	while (current->w / 2 >= targetW && current->h / 2 >= targetH)
+	{
+		int nextW = current->w / 2;
+		int nextH = current->h / 2;
+		SDL_Surface* step = SDL_ScaleSurface(current, nextW, nextH, 
+			SDL_SCALEMODE_LINEAR);
+		SDL_DestroySurface(current);
+		if (!step)
+		{
+			return nullptr;
+		}
+		current = step;
+	}
+
+	// Final finishing to exact size:
+	if (current->w != targetW || current->h != targetH)
+	{
+		SDL_Surface* finalSurf = SDL_ScaleSurface(current, targetW, targetH, 
+			SDL_SCALEMODE_LINEAR);
+		SDL_DestroySurface(current);
+		if (!finalSurf)
+		{
+			return nullptr;
+		}
+		current = finalSurf;
+	}
+
+	SDL_Texture* tex = SDL_CreateTextureFromSurface(renderer, current);
+	SDL_DestroySurface(current);
+	if (!tex)
+	{
+		return nullptr;
+	}
+
+	SDL_SetTextureScaleMode(tex, SDL_SCALEMODE_LINEAR);
+	SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_BLEND_PREMULTIPLIED);
+	return tex;
+}
+
 ////////////////////////////////////////////////////////////////////////////////
 // CSelectPictureScreen
 
@@ -72,12 +131,27 @@ void CSelectPictureScreen::CreatePics(const std::string &folderPath)
 			{
 				if (IsImageExtension(entry.path().extension()))
 				{
-					SDL_Texture* tex = IMG_LoadTexture(m_Renderer, 
-						entry.path().string().c_str());
-					if (tex)
+					SDL_Surface* surf = IMG_Load(entry.path().string().c_str());
+					if (surf)
 					{
-						m_AllPicsTextures.push_back(tex);
-						m_AllPicsFilePath.push_back(entry.path().string());
+						const float proportion = 
+							static_cast<float>(c_ThumbWidth) / surf->w;
+						const int thumbHeight = static_cast<int>(
+							surf->h * proportion);
+						SDL_Texture *tex = CreateSmoothDownscaledTexture(
+							m_Renderer, surf, c_ThumbWidth, thumbHeight);
+						if (tex)
+						{
+							m_AllPicsTextures.push_back(tex);
+							m_AllPicsFilePath.push_back(entry.path().string());
+						}
+						else
+						{
+							SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
+								"CreateSmoothDownscaledTexture failed with error: %s", 
+								SDL_GetError());
+						}
+						SDL_DestroySurface(surf);
 					}
 					else
 					{
