@@ -131,6 +131,11 @@ private:
 	TTF_Font* m_PlainTextFont;
 	TTF_Font* m_LinkFont;
 
+	// Maximum window width and height. With these width and height values, 
+	//   the window occupies 4/5 of the screen at a resolution of 1920x1080.
+	const int c_MaxWindowW = 1536;
+	const int c_MaxWindowH = 864;
+
 	// Random generation:
 	CNonCopyableRng m_RandomGenerator;
 };

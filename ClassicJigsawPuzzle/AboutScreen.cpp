@@ -59,8 +59,11 @@ void CAboutScreen::CreateText()
 	if (surf)
 	{
 		m_LinkTexture = SDL_CreateTextureFromSurface(m_Renderer, surf);
-		m_LinkRect.w = static_cast<float>(surf->w);
-		m_LinkRect.h = static_cast<float>(surf->h);
+		const bool isLowResol = (surf->w > m_AllPlayAreaW - 20)? true : false;
+		m_LinkRect.w = (isLowResol)? 
+			static_cast<float>(m_AllPlayAreaW - 20) 
+				: static_cast<float>(surf->w);
+		m_LinkRect.h = static_cast<float>(surf->h) * (m_LinkRect.w / surf->w);
 		SDL_DestroySurface(surf);
 	}
 	else

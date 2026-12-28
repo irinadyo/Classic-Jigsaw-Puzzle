@@ -50,8 +50,8 @@ CGame::CGame()
 		const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(display_id);
 		if (mode)
 		{
-			windowW = mode->w - mode->w / 5;
-			windowH = mode->h - mode->h / 5;
+			windowW = __min(c_MaxWindowW, mode->w - mode->w / 5);
+			windowH = __min(c_MaxWindowH, mode->h - mode->h / 5);
 		}
 		else
 		{

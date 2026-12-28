@@ -136,9 +136,10 @@ void CAssemblePictureScreen::InitButtons()
 
 	// Buttons for Start Screen:
 	{
+		const bool isLowResol = (m_AllPlayAreaW / 4.f < 210)? true : false;
 		const float frameMargin = 25;
-		const float buttonW = 150;
-		const float buttonH = 50;
+		const float buttonW = (isLowResol)? 80.f : 150.f;
+		const float buttonH = (isLowResol)? 40.f : 50.f;
 		const float startX = (m_AllPlayAreaW / 4.f - buttonW) / 2.f;
 		float startY = m_AllPlayAreaH / 2.f - (4 * buttonH + 80 
 			+ frameMargin * 2) / 2.f;
