@@ -283,6 +283,14 @@ void CAssemblePictureScreen::CreatePieces()
 	if (!m_IsStartScreen)
 		return;
 
+	// Deleting previous puzzles if there are any:
+	for (auto& p : m_Pieces)
+	{
+		if (p.texture)
+			SDL_DestroyTexture(p.texture);
+	}
+	m_Pieces.clear();
+
 	int rows, cols;
 	switch (m_DifficultyLevel)
 	{
