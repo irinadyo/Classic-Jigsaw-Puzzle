@@ -143,7 +143,10 @@ private:
 	const float c_VictoryDuration = 4;	// in seconds
 
 	std::vector<CButton> m_ButtonsForAssembling;
-	std::vector<CButton*> m_ButtonsForStart;	// Buttons for Start Screen
+	// The buttons for Start Screen are stored as pointers bacause they 
+	//   include CRadioButton objects
+	std::vector<CButton*> m_ButtonsForStart;
+	// A rect for a border around the buttons on Start Screen
 	SDL_FRect m_FrameForStartScreen{};
 };
 

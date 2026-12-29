@@ -1,7 +1,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 //
 // Game.h: contains CGame class for the main program loop and additional 
-//   universal stuff like a random generator.
+//   universal stuff like a random generator and universal helpers.
 //
 
 #pragma once
@@ -14,6 +14,9 @@
 #include <random>
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
+
+////////////////////////////////////////////////////////////////////////////////
+// Universal helpers:
 
 // Universal string formatting 
 template <typename... Args>
@@ -32,6 +35,9 @@ std::string stringf(const char* format, Args... args)
 	// Return string without the extra '\0' at the end
 	return std::string(buf.data(), buf.data() + size - 1);
 }
+
+// Universal helpers
+////////////////////////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////////////////////////
 // CNonCopyableRng class contains non-copyable random generator
@@ -115,6 +121,8 @@ private:
 	void InitScreens();
 	void LoadFonts();
 
+	// The renderer and the program's main window are created and destroyed 
+	//   here. Other classes only receive a pointer to the renderer.
 	SDL_Window *m_MainWindow;
 	SDL_Renderer* m_Renderer;
 

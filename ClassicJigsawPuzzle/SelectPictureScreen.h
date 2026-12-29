@@ -24,6 +24,7 @@ public:
 		int allPlayAreaH);
 	~CSelectPictureScreen();
 
+	// Creates pictures from all image files that are in the folder
 	void CreatePics(const std::string &folderPath);
 
 	void OnMouseLBtnDown(float x, float y) override;
@@ -32,7 +33,10 @@ public:
 
 	void HandleEventForButtons(const SDL_Event& event) override;
 
+	// Gets the file path of the picture selected by the user.
+	// If the user has not selected anything, it returns an empty string.
 	std::string GetFilePathOfPicSelected();
+
 	void UndoSelection() { m_IndexOfSelectedPic = -1; }
 
 	void CheckAndUpdateGameState() override;

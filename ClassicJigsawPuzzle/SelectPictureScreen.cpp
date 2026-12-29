@@ -12,6 +12,9 @@
 using namespace std;
 namespace fs = experimental::filesystem;
 
+////////////////////////////////////////////////////////////////////////////////
+// Helpers:
+
 // Checks if an extension is an image
 bool IsImageExtension(const fs::path& ext)
 {
@@ -82,6 +85,9 @@ SDL_Texture* CreateSmoothDownscaledTexture(SDL_Renderer* renderer,
 	SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_BLEND_PREMULTIPLIED);
 	return tex;
 }
+
+// Helpers
+////////////////////////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////////////////////////
 // CSelectPictureScreen

@@ -59,6 +59,7 @@ void CAboutScreen::CreateText()
 	if (surf)
 	{
 		m_LinkTexture = SDL_CreateTextureFromSurface(m_Renderer, surf);
+		// At low screen resolution, we reduce the texture area so that it fits:
 		const bool isLowResol = (surf->w > m_AllPlayAreaW - 20)? true : false;
 		m_LinkRect.w = (isLowResol)? 
 			static_cast<float>(m_AllPlayAreaW - 20) 

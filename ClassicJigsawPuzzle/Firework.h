@@ -19,8 +19,9 @@ class CFirework
 {
 public:
 	CFirework();
+	~CFirework() = default;
 	// Must be called before the first start of firework to initialize the 
-	//   renderer (and the window width and height)
+	//   renderer pointer (and the window width and height)
 	void SetRenderingParameters(SDL_Renderer* renderer, int windowW, 
 		int windowH);
 	void StartFireworkForVictory();	// with default parameters

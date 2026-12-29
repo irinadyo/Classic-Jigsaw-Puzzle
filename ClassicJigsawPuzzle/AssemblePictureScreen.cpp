@@ -13,6 +13,9 @@
 
 using namespace std;
 
+////////////////////////////////////////////////////////////////////////////////
+// Helpers:
+
 // Renders a beautiful golden frame
 void RenderGoldFrame(SDL_Renderer* renderer, const SDL_FRect& rect, 
 	float thickness = 4.0f)
@@ -86,6 +89,9 @@ void RenderGoldFrame(SDL_Renderer* renderer, const SDL_FRect& rect,
 	SDL_RenderRect(renderer, &innerHighlight);
 }
 
+// Helpers
+////////////////////////////////////////////////////////////////////////////////
+
 ////////////////////////////////////////////////////////////////////////////////
 // CAssemblePictureScreen
 
@@ -136,6 +142,8 @@ void CAssemblePictureScreen::InitButtons()
 
 	// Buttons for Start Screen:
 	{
+		// At low screen resolution, we reduce the buttons size so that they 
+		//   fit:
 		const bool isLowResol = (m_AllPlayAreaW / 4.f < 210)? true : false;
 		const float frameMargin = 25;
 		const float buttonW = (isLowResol)? 80.f : 150.f;

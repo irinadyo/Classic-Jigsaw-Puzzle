@@ -50,7 +50,7 @@ private:
 
 	SDL_Texture* m_IconTexture;
 	SDL_Texture* m_HeaderTexture;
-	SDL_Texture* m_PlainTextTexture;
+	SDL_Texture* m_PlainTextTexture;	// contains version information
 	SDL_Texture* m_LinkTexture;
 
 	SDL_FRect m_IconRect {};
@@ -59,6 +59,7 @@ private:
 	SDL_FRect m_LinkRect {};
 
 	const char *c_Header = "Classic Jigsaw Puzzle";
+	// Version information should be inserted here:
 	const char *c_PlainText = "version %s\n""by Irina Domkina\n""web:";
 	const char *c_LinkText = 
 		"https://github.com/irinadyo/Classic-Jigsaw-Puzzle";
