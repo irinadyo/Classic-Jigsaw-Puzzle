@@ -235,7 +235,6 @@ int CGame::Run()
 		}
 
 		m_CurrScreen->CheckAndUpdateGameState();
-		// Rendering:
 		m_CurrScreen->DrawScreen();
 	}
 	return 0;
