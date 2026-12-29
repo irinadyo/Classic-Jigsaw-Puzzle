@@ -15,6 +15,14 @@ class CBasicScreen
 {
 public:
 	CBasicScreen(SDL_Renderer* renderer, int allPlayAreaW, int allPlayAreaH);
+
+	// Deleting all default constructors and assignment operators, because 
+	//   derived classes cannot logically be copied or moved:
+	CBasicScreen(const CBasicScreen&) = delete;
+	CBasicScreen& operator = (const CBasicScreen&) = delete;
+	CBasicScreen(CBasicScreen&&) = delete;
+	CBasicScreen& operator = (CBasicScreen&&) = delete;
+
 	virtual ~CBasicScreen() = default;
 
 	virtual void OnMouseLBtnDown(float x, float y) = 0;
