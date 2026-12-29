@@ -62,22 +62,11 @@ public:
 	void OnSwitchingToSelectPictureScreen();
 
 private:
+	///////////////////////////////////////////////////////////////////////////
+	// Auxiliary methods:
+
 	// A helper for the basic constructor
 	void InitButtons();
-
-	// Creates pieces from the whole picture, the pieces stay in their places
-	void CreatePieces();
-	// Scatters pieces previously created
-	void ScatterPieces();
-
-	// Starts the game by scattering pieces of the picture.
-	// Must be called after the user has selected the amount of puzzles and 
-	//   clicked "Play" on Start Screen.
-	void StartDoingPuzzle();
-
-	// Shows the whole picture instead of scattered puzzles if "show" is true.
-	//   If "show" is false, shows scattered puzzles again.
-	void ShowWholePicture(bool show);
 
 	// Clears SDL surfaces and textures, resets initial parameters of the game
 	void ClearAndResetAll();
@@ -85,14 +74,6 @@ private:
 	// Helper for other methods. Loads a new picture from imgFilePath. If 
 	//   loading failed, creates a backfall surface for the picture.
 	void LoadPictureFromFile(std::string &imgFilePath);
-
-	// Cubic Bezier curve
-	PointF CubicBezier(PointF p0, PointF p1, PointF p2, PointF p3, float t);
-	// Generates points of a closed contour of a single puzzle
-	std::vector<PointF> GeneratePieceContour(float w, float h, float padX, 
-		float padY, int top, int right, int bottom, int left);
-	// Checks if a point is inside a polygon
-	bool IsPointInPolygon(float px, float py, const std::vector<PointF>& poly);
 
 	// Generates a backup image if the selected picture loading goes wrong
 	SDL_Surface* CreateFallbackSurface();	// with default width and height
@@ -103,25 +84,16 @@ private:
 	//   to fit the window's height.
 	SDL_Surface* ResizeSurfaceToFitScreen(SDL_Surface* origin);
 
-	struct Piece
-	{
-		int row, column;
-		int top, right, bottom, left; // -1 depression, 0 flat side, 1 protrusion
-		int groupId;
-		PointF pos;
-		PointF correctPos;
-		PointF dragOffset;
-		int w, h;
-		SDL_Texture* texture = nullptr;
-		std::vector<uint8_t> alphaMask; // to precisely click on a curved edge
-	};
+	// Auxiliary methods
+	///////////////////////////////////////////////////////////////////////////
 
-	SDL_Surface* m_WholePictureSurf;
-	SDL_Texture* m_WholePictureTexture;
-	float m_WholePictureW, m_WholePictureH;
-	int m_DifficultyLevel = 1;	// 0 = easy, 1 = normal, 2 = hard
-	std::vector<Piece> m_Pieces;
-	float m_PieceW, m_PieceH;
+	///////////////////////////////////////////////////////////////////////////
+	// User interface:
+	
+	// Shows the whole picture instead of scattered puzzles if "show" is true.
+	//   If "show" is false, shows scattered puzzles again.
+	void ShowWholePicture(bool show);
+
 	// The origin of the board where puzzles are magnetized to form a picture
 	PointF m_BoardOrigin;
 
@@ -130,10 +102,9 @@ private:
 	bool m_IsStartScreen;
 
 	bool m_ShowWholePicture;
-
-	std::set<int> m_MagnetizedGroupIds;
-	int m_DraggedGroup;
-	bool m_IsVictory;
+	SDL_Surface* m_WholePictureSurf;
+	SDL_Texture* m_WholePictureTexture;
+	float m_WholePictureW, m_WholePictureH;
 
 	CFirework m_FireworkForVictory;
 
@@ -148,6 +119,54 @@ private:
 	std::vector<CButton*> m_ButtonsForStart;
 	// A rect for a border around the buttons on Start Screen
 	SDL_FRect m_FrameForStartScreen{};
+
+	// User interface
+	///////////////////////////////////////////////////////////////////////////
+
+	///////////////////////////////////////////////////////////////////////////
+	// Game logics:	
+
+	// Creates pieces from the whole picture, the pieces stay in their places
+	void CreatePieces();
+	// Scatters pieces previously created
+	void ScatterPieces();
+
+	// Starts the game by scattering pieces of the picture.
+	// Must be called after the user has selected the amount of puzzles and 
+	//   clicked "Play" on Start Screen.
+	void StartDoingPuzzle();
+
+	// Cubic Bezier curve
+	PointF CubicBezier(PointF p0, PointF p1, PointF p2, PointF p3, float t);
+	// Generates points of a closed contour of a single puzzle
+	std::vector<PointF> GeneratePieceContour(float w, float h, float padX, 
+		float padY, int top, int right, int bottom, int left);
+	// Checks if a point is inside a polygon
+	bool IsPointInPolygon(float px, float py, const std::vector<PointF>& poly);
+
+	struct Piece
+	{
+		int row, column;
+		int top, right, bottom, left; // -1 depression, 0 flat side, 1 protrusion
+		int groupId;
+		PointF pos;
+		PointF correctPos;
+		PointF dragOffset;
+		int w, h;
+		SDL_Texture* texture = nullptr;
+		std::vector<uint8_t> alphaMask; // to precisely click on a curved edge
+	};
+
+	int m_DifficultyLevel = 1;	// 0 = easy, 1 = normal, 2 = hard
+	std::vector<Piece> m_Pieces;
+	float m_PieceW, m_PieceH;
+
+	std::set<int> m_MagnetizedGroupIds;
+	int m_DraggedGroup;
+	bool m_IsVictory;
+
+	// Game logics
+	///////////////////////////////////////////////////////////////////////////
 };
 
 // CAssemblePictureScreen
