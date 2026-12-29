@@ -71,10 +71,12 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <IncludePath>SDL/include;$(IncludePath)</IncludePath>
     <LibraryPath>SDL/lib/_arch_;$(LibraryPath)</LibraryPath>
+    <TargetName>JigsawPuzzle</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <IncludePath>SDL/include;$(IncludePath)</IncludePath>
     <LibraryPath>SDL/lib/_arch_;$(LibraryPath)</LibraryPath>
+    <TargetName>JigsawPuzzle</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
