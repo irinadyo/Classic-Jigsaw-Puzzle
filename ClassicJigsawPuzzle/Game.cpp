@@ -69,6 +69,11 @@ CGame::CGame()
 		windowW, windowH, 0);
 	m_Renderer = SDL_CreateRenderer(m_MainWindow, nullptr);
 	SDL_SetRenderVSync(m_Renderer, 1);
+
+	// Filling the background while the game is initializing:
+	SDL_SetRenderDrawColor(m_Renderer, 24, 24, 37, 255);
+	SDL_RenderClear(m_Renderer);
+	SDL_RenderPresent(m_Renderer);
 }
 
 void CGame::LoadFonts()
