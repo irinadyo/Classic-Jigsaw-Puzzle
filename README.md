@@ -2,6 +2,13 @@
 
 A small C++ jigsaw puzzle game built with SDL3.
 
+<p align="center">
+<img width="400" height="237" alt="1" src="https://github.com/user-attachments/assets/ebb5839b-e1a3-4f94-85fa-e028ed9e0dc3" />
+</p>
+<p align="center">
+<img width="400" height="237" alt="2" src="https://github.com/user-attachments/assets/de3b9527-3258-48ec-b8e5-d387cd3e7c1f" />
+</p>
+
 ## Dependencies and Environment
 
 * **OS:** Windows
