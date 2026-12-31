@@ -13,17 +13,17 @@ A small C++ jigsaw puzzle game built with SDL3.
 
 * **OS:** Windows
 * **IDE & Compiler:** Visual Studio 2015 (MSVC)
-* **Libraries:** SDL3.dll, SDL3_image.dll, SDL3_ttf.dll (all required files are included in 
+* **Libraries:** SDL3.dll, SDL3_image.dll, SDL3_ttf.dll (all required files for `x86` platform are included in 
 `ClassicJigsawPuzzle\SDL\lib\_arch_` directory; no separate installation is needed)
 
 ## Build and Run
 
 1. Open the solution file (`.sln`) in Visual Studio 2015.
-2. Select a build configuration (`Debug` or `Release`) and build the solution.
+2. Select a build configuration (`Debug` or `Release`), select `x86` platform and build the solution.
 3. If the system cannot locate the libraries on launch, copy the `.dll` files from 
 `ClassicJigsawPuzzle\SDL\lib\_arch_` into the `Debug` or `Release` directory next to the compiled `.exe`.
 4. Run the game from Visual Studio or launch the `.exe` directly (make sure the `res` and `img` folders from 
-` ClassicJigsawPuzzle` directory are in the same directory as the `.exe`).
+`ClassicJigsawPuzzle` directory are in the same directory as the `.exe`).
 
 ## Credits
 
